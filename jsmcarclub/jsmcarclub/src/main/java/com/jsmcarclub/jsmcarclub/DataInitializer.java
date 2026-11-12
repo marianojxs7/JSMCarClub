@@ -94,6 +94,18 @@ public class DataInitializer implements CommandLineRunner {
         crearTransmision("CVT");
 
         crearAdministrador();
+        usuarioRepository.findByCorreo("admin@jsmcarclub.com")
+    .ifPresent(admin -> {
+        System.out.println("========== PRUEBA DE CONTRASEÑA ==========");
+        System.out.println(
+            "Contraseña correcta: "
+            + passwordEncoder.matches(
+                "admin123admin",
+                admin.getContrasena()
+            )
+        );
+        System.out.println("==========================================");
+    });
     }
 
     private void crearRol(String nombre, String descripcion) {
