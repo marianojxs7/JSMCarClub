@@ -1,4 +1,3 @@
-
 package com.jsmcarclub.jsmcarclub.service;
 
 import com.jsmcarclub.jsmcarclub.domain.Transaccion;
@@ -22,34 +21,42 @@ public class TransaccionService {
     private final TransaccionRepository transaccionRepository;
     private final UsuarioRepository usuarioRepository;
     private final EntityManager entityManager;
+    private final MensajeService mensajeService;
 
     public TransaccionService(
             TransaccionRepository transaccionRepository,
             UsuarioRepository usuarioRepository,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            MensajeService mensajeService) {
 
         this.transaccionRepository = transaccionRepository;
         this.usuarioRepository = usuarioRepository;
         this.entityManager = entityManager;
+        this.mensajeService = mensajeService;
     }
 
     public List<Transaccion> listar() {
+
         return transaccionRepository.findAll();
     }
 
     public Transaccion buscarPorId(Long id) {
+
         return transaccionRepository.findById(id).orElse(null);
     }
 
     public List<Transaccion> listarPorVehiculo(Long vehiculoId) {
+
         return transaccionRepository.findByVehiculoId(vehiculoId);
     }
 
     public Transaccion guardar(Transaccion transaccion) {
+
         return transaccionRepository.save(transaccion);
     }
 
     public List<Transaccion> listarPorEstado(String estado) {
+
         return transaccionRepository.findByEstado(estado);
     }
 
@@ -63,14 +70,16 @@ public class TransaccionService {
         Usuario usuario = usuarioRepository
                 .findByCorreo(correoUsuario)
                 .orElseThrow(() -> new IllegalArgumentException(
-                        "No se encontró el usuario autenticado."));
+                        mensajeService.obtener(
+                                "error.authenticatedUserNotFound")));
 
         if (!Boolean.TRUE.equals(usuario.getActivo())
                 || !List.of("ADMINISTRADOR", "COLABORADOR")
                         .contains(usuario.getRol().getNombre())) {
 
             throw new IllegalArgumentException(
-                    "No tiene permisos para registrar transacciones.");
+                    mensajeService.obtener(
+                            "error.transactionPermission"));
         }
 
         if (monto == null
@@ -78,13 +87,15 @@ public class TransaccionService {
                 || monto <= 0) {
 
             throw new IllegalArgumentException(
-                    "El monto debe ser mayor que cero.");
+                    mensajeService.obtener(
+                            "error.invalidAmount"));
         }
 
         if (metodoPago == null) {
 
             throw new IllegalArgumentException(
-                    "Seleccione un método de pago.");
+                    mensajeService.obtener(
+                            "error.selectPayment"));
         }
 
         metodoPago = metodoPago.trim()
@@ -98,7 +109,8 @@ public class TransaccionService {
                 .contains(metodoPago)) {
 
             throw new IllegalArgumentException(
-                    "El método de pago no es válido.");
+                    mensajeService.obtener(
+                            "error.invalidPayment"));
         }
 
         Vehiculo vehiculo = entityManager.find(
@@ -109,19 +121,22 @@ public class TransaccionService {
         if (vehiculo == null) {
 
             throw new IllegalArgumentException(
-                    "El vehículo seleccionado no existe.");
+                    mensajeService.obtener(
+                            "error.vehicleNotFound"));
         }
 
         if (!Boolean.TRUE.equals(vehiculo.getActivo())) {
 
             throw new IllegalArgumentException(
-                    "El vehículo se encuentra inactivo.");
+                    mensajeService.obtener(
+                            "error.vehicleInactive"));
         }
 
         if (Boolean.TRUE.equals(vehiculo.getPremium())) {
 
             throw new IllegalArgumentException(
-                    "El vehículo ya cuenta con una publicación premium.");
+                    mensajeService.obtener(
+                            "error.vehicleAlreadyPremium"));
         }
 
         Transaccion transaccion = new Transaccion();

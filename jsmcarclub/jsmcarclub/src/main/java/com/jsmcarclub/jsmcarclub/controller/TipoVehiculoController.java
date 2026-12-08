@@ -1,8 +1,8 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.TipoVehiculo;
 import com.jsmcarclub.jsmcarclub.service.TipoVehiculoService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -15,11 +15,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class TipoVehiculoController {
 
     private final TipoVehiculoService tipoVehiculoService;
+    private final MensajeService mensajeService;
 
     public TipoVehiculoController(
-            TipoVehiculoService tipoVehiculoService) {
+            TipoVehiculoService tipoVehiculoService,
+            MensajeService mensajeService) {
 
         this.tipoVehiculoService = tipoVehiculoService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping
@@ -52,7 +55,7 @@ public class TipoVehiculoController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Tipo de vehículo guardado correctamente.");
+                    mensajeService.obtener("success.typeSaved"));
 
             return "redirect:/admin/tipos";
 
@@ -64,8 +67,7 @@ public class TipoVehiculoController {
 
             model.addAttribute(
                     "error",
-                    "No fue posible guardar el tipo de vehículo. "
-                    + "Compruebe que el nombre no esté registrado.");
+                    mensajeService.obtener("error.typeSave"));
         }
 
         TipoVehiculo tipo = new TipoVehiculo();
@@ -91,7 +93,7 @@ public class TipoVehiculoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El tipo de vehículo seleccionado no existe.");
+                    mensajeService.obtener("error.typeNotFound"));
 
             return "redirect:/admin/tipos";
         }
@@ -112,7 +114,7 @@ public class TipoVehiculoController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Tipo de vehículo eliminado correctamente.");
+                    mensajeService.obtener("success.typeDeleted"));
 
         } catch (IllegalArgumentException e) {
 
@@ -124,8 +126,7 @@ public class TipoVehiculoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "No se puede eliminar este tipo porque "
-                    + "está asociado a vehículos registrados.");
+                    mensajeService.obtener("error.typeInUse"));
         }
 
         return "redirect:/admin/tipos";

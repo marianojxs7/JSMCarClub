@@ -1,8 +1,8 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Marca;
 import com.jsmcarclub.jsmcarclub.service.MarcaService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
@@ -15,9 +15,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class MarcaController {
 
     private final MarcaService marcaService;
+    private final MensajeService mensajeService;
 
-    public MarcaController(MarcaService marcaService) {
+    public MarcaController(
+            MarcaService marcaService,
+            MensajeService mensajeService) {
+
         this.marcaService = marcaService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping
@@ -49,7 +54,7 @@ public class MarcaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Marca guardada correctamente.");
+                    mensajeService.obtener("success.brandSaved"));
 
             return "redirect:/admin/marcas";
 
@@ -61,8 +66,7 @@ public class MarcaController {
 
             model.addAttribute(
                     "error",
-                    "No fue posible guardar la marca. "
-                    + "Compruebe que el nombre no esté registrado.");
+                    mensajeService.obtener("error.brandSave"));
         }
 
         Marca marca = new Marca();
@@ -87,7 +91,7 @@ public class MarcaController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "La marca seleccionada no existe.");
+                    mensajeService.obtener("error.brandNotFound"));
 
             return "redirect:/admin/marcas";
         }
@@ -108,7 +112,7 @@ public class MarcaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Marca eliminada correctamente.");
+                    mensajeService.obtener("success.brandDeleted"));
 
         } catch (IllegalArgumentException e) {
 
@@ -120,8 +124,7 @@ public class MarcaController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "No se puede eliminar esta marca porque "
-                    + "está asociada a vehículos registrados.");
+                    mensajeService.obtener("error.brandInUse"));
         }
 
         return "redirect:/admin/marcas";

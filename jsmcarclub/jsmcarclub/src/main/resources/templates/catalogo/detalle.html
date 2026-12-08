@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Detalle del vehículo | JSMCarClub</title>
+    <title th:text="#{detail.title} + ' | JSMCarClub'">
+        Detalle del vehículo | JSMCarClub
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -95,12 +98,29 @@
             display: block;
             margin-top: 5px;
         }
+
+        .language-switcher {
+            color: #ddd;
+        }
+
+        .language-switcher .btn {
+            color: #ddd;
+            border-color: #777;
+        }
+
+        .language-switcher .btn:hover,
+        .language-switcher .btn.active {
+            background-color: #d4af37;
+            border-color: #d4af37;
+            color: #111;
+        }
     </style>
 </head>
 
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark">
+
     <div class="container">
 
         <a class="navbar-brand" th:href="@{/}">
@@ -110,7 +130,9 @@
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#menu">
+
             <span class="navbar-toggler-icon"></span>
+
         </button>
 
         <div class="collapse navbar-collapse" id="menu">
@@ -118,18 +140,38 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/}">Inicio</a>
+
+                    <a class="nav-link"
+                       th:href="@{/}"
+                       th:text="#{nav.home}">
+
+                        Inicio
+
+                    </a>
+
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/catalogo}">Vehículos</a>
+
+                    <a class="nav-link"
+                       th:href="@{/catalogo}"
+                       th:text="#{nav.catalog}">
+
+                        Vehículos
+
+                    </a>
+
                 </li>
 
                 <li class="nav-item"
                     th:if="${usuarioAutenticado}">
 
-                    <a class="nav-link" th:href="@{/favoritos}">
+                    <a class="nav-link"
+                       th:href="@{/favoritos}"
+                       th:text="#{nav.favorites}">
+
                         Mis favoritos
+
                     </a>
 
                 </li>
@@ -137,8 +179,12 @@
                 <li class="nav-item ms-lg-3"
                     th:if="${usuarioAutenticado}">
 
-                    <a class="btn btn-gold" th:href="@{/perfil}">
+                    <a class="btn btn-gold"
+                       th:href="@{/perfil}"
+                       th:text="#{nav.profile}">
+
                         Mi perfil
+
                     </a>
 
                 </li>
@@ -149,8 +195,11 @@
                     <form th:action="@{/logout}" method="post">
 
                         <button type="submit"
-                                class="btn btn-outline-light">
+                                class="btn btn-outline-light"
+                                th:text="#{nav.logout}">
+
                             Cerrar sesión
+
                         </button>
 
                     </form>
@@ -160,25 +209,45 @@
                 <li class="nav-item ms-lg-3"
                     th:unless="${usuarioAutenticado}">
 
-                    <a class="btn btn-gold" th:href="@{/login}">
+                    <a class="btn btn-gold"
+                       th:href="@{/login}"
+                       th:text="#{nav.login}">
+
                         Iniciar sesión
+
                     </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-3 mt-3 mt-lg-0
+                           language-switcher">
+
+                    <div th:replace="~{fragments/idioma :: selectorIdioma}">
+                    </div>
 
                 </li>
 
             </ul>
 
         </div>
+
     </div>
+
 </nav>
 
 <main class="container py-5">
 
     <div class="mb-4">
+
         <a th:href="@{/catalogo}"
            class="text-decoration-none text-secondary">
-            ← Volver al catálogo
+
+            ← <span th:text="#{detail.back}">
+                Volver al catálogo
+            </span>
+
         </a>
+
     </div>
 
     <div th:if="${exito}"
@@ -193,14 +262,21 @@
 
     <div class="row g-4">
 
-        <!-- GALERÍA -->
+        <!-- GALERIA -->
 
         <div class="col-lg-7">
 
             <div class="detail-card">
 
                 <div th:if="${vehiculo.premium}" class="mb-3">
-                    <span class="premium-label">★ PUBLICACIÓN PREMIUM</span>
+
+                    <span class="premium-label"
+                          th:text="'★ ' + #{detail.premium}">
+
+                        ★ PUBLICACIÓN PREMIUM
+
+                    </span>
+
                 </div>
 
                 <div th:if="${!#lists.isEmpty(fotografias)}">
@@ -229,8 +305,11 @@
                 <div th:if="${#lists.isEmpty(fotografias)}"
                      class="main-image d-flex align-items-center justify-content-center">
 
-                    <span class="text-secondary">
+                    <span class="text-secondary"
+                          th:text="#{detail.noPhotos}">
+
                         Fotografías próximamente
+
                     </span>
 
                 </div>
@@ -239,7 +318,7 @@
 
         </div>
 
-        <!-- INFORMACIÓN PRINCIPAL -->
+        <!-- INFORMACION PRINCIPAL -->
 
         <div class="col-lg-5">
 
@@ -247,103 +326,219 @@
 
                 <p class="gold fw-bold mb-2"
                    th:text="${vehiculo.marca.nombre}">
+
                     Marca
+
                 </p>
 
                 <h1 class="vehicle-title"
                     th:text="${vehiculo.modelo}">
+
                     Modelo
+
                 </h1>
 
                 <p class="text-secondary"
-                   th:text="${vehiculo.tipoVehiculo.nombre}">
+                   th:text="${#messages.msgOrNull('vehicleType.' + vehiculo.tipoVehiculo.nombre) ?: vehiculo.tipoVehiculo.nombre}">
+
                     Tipo de vehículo
+
                 </p>
 
                 <h2 class="vehicle-price my-4"
                     th:text="${'₡' + #numbers.formatDecimal(vehiculo.precio, 1, 'COMMA', 0, 'POINT')}">
+
                     Precio
+
                 </h2>
 
                 <hr>
 
-                <h5 class="fw-bold mb-3">Información general</h5>
+                <h5 class="fw-bold mb-3"
+                    th:text="#{detail.information}">
+
+                    Información general
+
+                </h5>
 
                 <div class="row g-3">
 
-                    <div class="col-6">
-                        <div class="specification">
-                            <small>Año</small>
-                            <strong th:text="${vehiculo.anio}">2024</strong>
-                        </div>
-                    </div>
+                    <!-- AÑO -->
 
                     <div class="col-6">
+
                         <div class="specification">
-                            <small>Kilometraje</small>
+
+                            <small th:text="#{vehicle.year}">
+
+                                Año
+
+                            </small>
+
+                            <strong th:text="${vehiculo.anio}">
+
+                                2024
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- KILOMETRAJE -->
+
+                    <div class="col-6">
+
+                        <div class="specification">
+
+                            <small th:text="#{vehicle.mileage}">
+
+                                Kilometraje
+
+                            </small>
+
                             <strong th:text="${#numbers.formatInteger(vehiculo.kilometraje, 1, 'COMMA')} + ' km'">
+
                                 20.000 km
+
                             </strong>
+
                         </div>
+
                     </div>
 
+                    <!-- COMBUSTIBLE -->
+
                     <div class="col-6">
+
                         <div class="specification">
-                            <small>Combustible</small>
-                            <strong th:text="${vehiculo.combustible.nombre}">
+
+                            <small th:text="#{vehicle.fuel}">
+
+                                Combustible
+
+                            </small>
+
+                            <strong th:text="${#messages.msgOrNull('fuel.' + vehiculo.combustible.nombre) ?: vehiculo.combustible.nombre}">
+
                                 Gasolina
+
                             </strong>
+
                         </div>
+
                     </div>
 
+                    <!-- TRANSMISION -->
+
                     <div class="col-6">
+
                         <div class="specification">
-                            <small>Transmisión</small>
-                            <strong th:text="${vehiculo.transmision.nombre}">
+
+                            <small th:text="#{vehicle.transmission}">
+
+                                Transmisión
+
+                            </small>
+
+                            <strong th:text="${#messages.msgOrNull('transmission.' + vehiculo.transmision.nombre) ?: vehiculo.transmision.nombre}">
+
                                 Automática
+
                             </strong>
+
                         </div>
+
                     </div>
 
+                    <!-- PLACA -->
+
                     <div class="col-6">
+
                         <div class="specification">
-                            <small>Placa</small>
+
+                            <small th:text="#{vehicle.plate}">
+
+                                Placa
+
+                            </small>
+
                             <strong th:text="${vehiculo.placa}">
+
                                 ABC123
+
                             </strong>
+
                         </div>
+
                     </div>
 
+                    <!-- ESTADO -->
+
                     <div class="col-6">
+
                         <div class="specification">
-                            <small>Estado</small>
-                            <strong th:text="${vehiculo.estado}">
+
+                            <small th:text="#{vehicle.status}">
+
+                                Estado
+
+                            </small>
+
+                            <strong th:text="${#messages.msgOrNull('availability.' + vehiculo.estado) ?: vehiculo.estado}">
+
                                 Disponible
+
                             </strong>
+
                         </div>
+
                     </div>
 
                 </div>
 
                 <hr class="my-4">
 
-                <h5 class="fw-bold">¿Te interesa este vehículo?</h5>
+                <h5 class="fw-bold"
+                    th:text="#{detail.interested}">
 
-                <p class="text-secondary">
+                    ¿Te interesa este vehículo?
+
+                </h5>
+
+                <p class="text-secondary"
+                   th:text="#{detail.contactDescription}">
+
                     Comunícate directamente con el propietario
                     para obtener más información.
+
                 </p>
 
                 <a class="btn btn-gold btn-lg w-100"
                    th:href="'tel:' + ${vehiculo.telefonoPropietario}">
-                    ☎ Contactar al propietario
+
+                    ☎ <span th:text="#{vehicle.contact}">
+
+                        Contactar al propietario
+
+                    </span>
+
                 </a>
 
                 <p class="text-secondary small mt-3 mb-0">
-                    Teléfono:
+
+                    <span th:text="#{detail.phone}">
+
+                        Teléfono
+
+                    </span>:
+
                     <strong th:text="${vehiculo.telefonoPropietario}">
+
                         00000000
+
                     </strong>
+
                 </p>
 
                 <!-- FAVORITOS -->
@@ -358,7 +553,11 @@
                         <button type="submit"
                                 class="btn btn-outline-dark w-100">
 
-                            ♡ Guardar en favoritos
+                            ♡ <span th:text="#{favorites.save}">
+
+                                Guardar en favoritos
+
+                            </span>
 
                         </button>
 
@@ -375,7 +574,11 @@
                         <button type="submit"
                                 class="btn btn-outline-danger w-100">
 
-                            ♥ Quitar de favoritos
+                            ♥ <span th:text="#{favorites.remove}">
+
+                                Quitar de favoritos
+
+                            </span>
 
                         </button>
 
@@ -384,7 +587,8 @@
                     <div class="text-center mt-3">
 
                         <a th:href="@{/favoritos}"
-                           class="text-secondary small">
+                           class="text-secondary small"
+                           th:text="#{profile.favorites}">
 
                             Ver mis favoritos
 
@@ -400,7 +604,11 @@
                     <a th:href="@{/login}"
                        class="btn btn-outline-dark w-100">
 
-                        ♡ Inicia sesión para guardar favoritos
+                        ♡ <span th:text="#{favorites.login}">
+
+                            Inicia sesión para guardar favoritos
+
+                        </span>
 
                     </a>
 
@@ -412,16 +620,23 @@
 
     </div>
 
-    <!-- DESCRIPCIÓN -->
+    <!-- DESCRIPCION -->
 
     <div class="detail-card mt-4">
 
-        <h4 class="fw-bold mb-3">Descripción del vehículo</h4>
+        <h4 class="fw-bold mb-3"
+            th:text="#{detail.description}">
+
+            Descripción del vehículo
+
+        </h4>
 
         <p class="text-secondary mb-0"
            style="white-space: pre-line"
-           th:text="${vehiculo.descripcion != null and !vehiculo.descripcion.isBlank() ? vehiculo.descripcion : 'No hay una descripción disponible para este vehículo.'}">
+           th:text="${vehiculo.descripcion != null and !vehiculo.descripcion.isBlank() ? vehiculo.descripcion : #messages.msg('detail.noDescription')}">
+
             Descripción
+
         </p>
 
     </div>
@@ -430,14 +645,29 @@
 
 <footer class="py-4 mt-5 text-white text-center">
 
-    <h5 class="gold">JSMCARCLUB</h5>
+    <h5 class="gold">
 
-    <p class="mb-1">
+        JSMCARCLUB
+
+    </h5>
+
+    <p class="mb-1"
+       th:text="#{home.footer}">
+
         Encuentra tu próximo vehículo con nosotros.
+
     </p>
 
     <small class="text-secondary">
-        © 2026 JSMCarClub. Todos los derechos reservados.
+
+        © 2026 JSMCarClub.
+
+        <span th:text="#{app.copyright}">
+
+            Todos los derechos reservados.
+
+        </span>
+
     </small>
 
 </footer>

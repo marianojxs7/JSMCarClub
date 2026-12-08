@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Mis favoritos | JSMCarClub</title>
+    <title th:text="#{favorites.title} + ' | JSMCarClub'">
+        Mis favoritos | JSMCarClub
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -91,12 +95,29 @@
             color: white;
             margin-top: auto;
         }
+
+        .language-switcher {
+            color: #ddd;
+        }
+
+        .language-switcher .btn {
+            color: #ddd;
+            border-color: #777;
+        }
+
+        .language-switcher .btn:hover,
+        .language-switcher .btn.active {
+            background-color: #d4af37;
+            border-color: #d4af37;
+            color: #111;
+        }
     </style>
 </head>
 
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark">
+
     <div class="container">
 
         <a class="navbar-brand" th:href="@{/}">
@@ -116,29 +137,49 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/}">
+
+                    <a class="nav-link"
+                       th:href="@{/}"
+                       th:text="#{nav.home}">
+
                         Inicio
+
                     </a>
+
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/catalogo}">
+
+                    <a class="nav-link"
+                       th:href="@{/catalogo}"
+                       th:text="#{nav.catalog}">
+
                         Vehículos
+
                     </a>
+
                 </li>
 
                 <li class="nav-item">
+
                     <a class="nav-link active"
-                       th:href="@{/favoritos}">
+                       th:href="@{/favoritos}"
+                       th:text="#{nav.favorites}">
+
                         Mis favoritos
+
                     </a>
+
                 </li>
 
                 <li class="nav-item ms-lg-3">
 
                     <a class="btn btn-gold"
-                       th:href="@{/perfil}">
+                       th:href="@{/perfil}"
+                       th:text="#{nav.profile}">
+
                         Mi perfil
+
                     </a>
 
                 </li>
@@ -148,11 +189,22 @@
                     <form th:action="@{/logout}" method="post">
 
                         <button type="submit"
-                                class="btn btn-outline-light">
+                                class="btn btn-outline-light"
+                                th:text="#{nav.logout}">
+
                             Cerrar sesión
+
                         </button>
 
                     </form>
+
+                </li>
+
+                <li class="nav-item ms-lg-3 mt-3 mt-lg-0
+                           language-switcher">
+
+                    <div th:replace="~{fragments/idioma :: selectorIdioma}">
+                    </div>
 
                 </li>
 
@@ -161,18 +213,32 @@
         </div>
 
     </div>
+
 </nav>
 
 <header class="catalog-header">
 
     <div class="container">
 
-        <p class="gold fw-bold mb-2">MI CUENTA</p>
+        <p class="gold fw-bold mb-2"
+           th:text="#{profile.account}">
 
-        <h1 class="fw-bold">Mis favoritos</h1>
+            MI CUENTA
 
-        <p class="text-light mb-0">
+        </p>
+
+        <h1 class="fw-bold"
+            th:text="#{favorites.title}">
+
+            Mis favoritos
+
+        </h1>
+
+        <p class="text-light mb-0"
+           th:text="#{favorites.subtitle}">
+
             Consulta los vehículos que has guardado.
+
         </p>
 
     </div>
@@ -196,19 +262,27 @@
 
         <div>
 
-            <h3 class="fw-bold mb-1">
+            <h3 class="fw-bold mb-1"
+                th:text="#{favorites.saved}">
+
                 Vehículos guardados
+
             </h3>
 
-            <p class="text-secondary mb-0">
+            <p class="text-secondary mb-0"
+               th:text="#{favorites.selection}">
+
                 Tu selección personal de JSMCarClub.
+
             </p>
 
         </div>
 
         <span class="badge text-bg-dark"
-              th:text="${#lists.size(favoritos)} + ' vehículos'">
+              th:text="#{catalog.count(${#lists.size(favoritos)})}">
+
             0 vehículos
+
         </span>
 
     </div>
@@ -232,8 +306,11 @@
                                 align-items-center justify-content-center"
                          th:unless="${portadas.containsKey(vehiculo.id)}">
 
-                        <span class="text-secondary">
+                        <span class="text-secondary"
+                              th:text="#{catalog.noImage}">
+
                             Fotografía próximamente
+
                         </span>
 
                     </div>
@@ -241,7 +318,9 @@
                     <span class="premium-label position-absolute
                                  top-0 end-0 m-3"
                           th:if="${vehiculo.premium}">
+
                         ★ PREMIUM
+
                     </span>
 
                 </div>
@@ -250,48 +329,62 @@
 
                     <p class="text-secondary small mb-1"
                        th:text="${vehiculo.marca.nombre}">
+
                         Marca
+
                     </p>
 
                     <h5 class="fw-bold"
                         th:text="${vehiculo.modelo}">
+
                         Modelo
+
                     </h5>
 
                     <div class="d-flex flex-wrap gap-2 my-3">
 
                         <span class="badge text-bg-light"
                               th:text="${vehiculo.anio}">
+
                             Año
+
                         </span>
 
                         <span class="badge text-bg-light"
                               th:text="${#numbers.formatInteger(vehiculo.kilometraje, 1, 'COMMA')} + ' km'">
+
                             Kilometraje
+
                         </span>
 
                         <span class="badge text-bg-light"
-                              th:text="${vehiculo.transmision.nombre}">
+                              th:text="${#messages.msgOrNull('transmission.' + vehiculo.transmision.nombre) ?: vehiculo.transmision.nombre}">
+
                             Transmisión
+
                         </span>
 
                     </div>
 
                     <p class="vehicle-price mb-3"
                        th:text="${'₡' + #numbers.formatDecimal(vehiculo.precio, 1, 'COMMA', 0, 'POINT')}">
+
                         Precio
+
                     </p>
 
                     <a th:if="${vehiculo.activo}"
                        th:href="@{/vehiculo/{id}(id=${vehiculo.id})}"
-                       class="btn btn-dark w-100">
+                       class="btn btn-dark w-100"
+                       th:text="#{action.details}">
 
                         Ver detalles
 
                     </a>
 
                     <div th:unless="${vehiculo.activo}"
-                         class="alert alert-secondary">
+                         class="alert alert-secondary"
+                         th:text="#{favorites.unavailable}">
 
                         Publicación no disponible.
 
@@ -304,7 +397,11 @@
                         <button type="submit"
                                 class="btn btn-outline-danger w-100">
 
-                            ♥ Quitar de favoritos
+                            ♥ <span th:text="#{favorites.remove}">
+
+                                Quitar de favoritos
+
+                            </span>
 
                         </button>
 
@@ -325,15 +422,23 @@
                     ♡
                 </div>
 
-                <h4>Todavía no tienes favoritos</h4>
+                <h4 th:text="#{favorites.emptyTitle}">
 
-                <p class="text-secondary">
+                    Todavía no tienes favoritos
+
+                </h4>
+
+                <p class="text-secondary"
+                   th:text="#{favorites.emptyDescription}">
+
                     Explora nuestro catálogo y guarda
                     los vehículos que más te interesen.
+
                 </p>
 
                 <a th:href="@{/catalogo}"
-                   class="btn btn-gold">
+                   class="btn btn-gold"
+                   th:text="#{home.hero.button}">
 
                     Explorar vehículos
 
@@ -351,14 +456,29 @@
 
     <div class="container text-center">
 
-        <h5 class="gold fw-bold">JSMCARCLUB</h5>
+        <h5 class="gold fw-bold">
 
-        <p class="mb-1">
+            JSMCARCLUB
+
+        </h5>
+
+        <p class="mb-1"
+           th:text="#{home.footer}">
+
             Encuentra tu próximo vehículo con nosotros.
+
         </p>
 
         <small class="text-secondary">
-            © 2026 JSMCarClub. Todos los derechos reservados.
+
+            © 2026 JSMCarClub.
+
+            <span th:text="#{app.copyright}">
+
+                Todos los derechos reservados.
+
+            </span>
+
         </small>
 
     </div>

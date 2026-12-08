@@ -1,10 +1,10 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Fotografia;
 import com.jsmcarclub.jsmcarclub.domain.Vehiculo;
 import com.jsmcarclub.jsmcarclub.service.FotografiaService;
 import com.jsmcarclub.jsmcarclub.service.VehiculoService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,13 +17,16 @@ public class FotografiaController {
 
     private final FotografiaService fotografiaService;
     private final VehiculoService vehiculoService;
+    private final MensajeService mensajeService;
 
     public FotografiaController(
             FotografiaService fotografiaService,
-            VehiculoService vehiculoService) {
+            VehiculoService vehiculoService,
+            MensajeService mensajeService) {
 
         this.fotografiaService = fotografiaService;
         this.vehiculoService = vehiculoService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping("/{vehiculoId}")
@@ -103,7 +106,7 @@ public class FotografiaController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "La fotografía seleccionada no existe.");
+                    mensajeService.obtener("error.photoNotFound"));
 
             return "redirect:/admin/fotografias/" + vehiculoId;
         }
@@ -143,7 +146,7 @@ public class FotografiaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Fotografía guardada correctamente.");
+                    mensajeService.obtener("success.photoSaved"));
 
             return "redirect:/admin/fotografias/" + vehiculoId;
 
@@ -179,7 +182,7 @@ public class FotografiaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Fotografía eliminada correctamente.");
+                    mensajeService.obtener("success.photoDeleted"));
 
         } catch (IllegalArgumentException e) {
 

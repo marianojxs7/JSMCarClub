@@ -1,4 +1,3 @@
-
 package com.jsmcarclub.jsmcarclub.service;
 
 import com.jsmcarclub.jsmcarclub.domain.Marca;
@@ -13,36 +12,48 @@ import java.util.List;
 public class MarcaService {
 
     private final MarcaRepository marcaRepository;
+    private final MensajeService mensajeService;
 
-    public MarcaService(MarcaRepository marcaRepository) {
+    public MarcaService(
+            MarcaRepository marcaRepository,
+            MensajeService mensajeService) {
+
         this.marcaRepository = marcaRepository;
+        this.mensajeService = mensajeService;
     }
 
     public List<Marca> listar() {
+
         return marcaRepository.findAll();
     }
 
     public Marca buscarPorId(Long id) {
+
         return marcaRepository.findById(id).orElse(null);
     }
 
     public Marca guardar(Marca marca) {
+
         return marcaRepository.save(marca);
     }
 
     public void eliminar(Long id) {
+
         marcaRepository.deleteById(id);
     }
 
     @Transactional
-    public Marca guardarValidada(Long id, String nombre) {
+    public Marca guardarValidada(
+            Long id,
+            String nombre) {
 
         nombre = nombre.trim();
 
         if (nombre.isEmpty() || nombre.length() > 60) {
 
             throw new IllegalArgumentException(
-                    "Ingrese un nombre de marca válido.");
+                    mensajeService.obtener(
+                            "error.invalidBrandName"));
         }
 
         Marca marca;
@@ -58,7 +69,8 @@ public class MarcaService {
             if (marca == null) {
 
                 throw new IllegalArgumentException(
-                        "La marca seleccionada no existe.");
+                        mensajeService.obtener(
+                                "error.brandNotFound"));
             }
         }
 
@@ -68,7 +80,8 @@ public class MarcaService {
                     && !existente.getId().equals(id)) {
 
                 throw new IllegalArgumentException(
-                        "Ya existe una marca con ese nombre.");
+                        mensajeService.obtener(
+                                "error.brandExists"));
             }
         }
 
@@ -83,7 +96,8 @@ public class MarcaService {
         if (!marcaRepository.existsById(id)) {
 
             throw new IllegalArgumentException(
-                    "La marca seleccionada no existe.");
+                    mensajeService.obtener(
+                            "error.brandNotFound"));
         }
 
         marcaRepository.deleteById(id);

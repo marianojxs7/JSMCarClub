@@ -1,13 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Formulario de fotografía | JSMCarClub</title>
+    <title th:text="#{photo.formTitle} + ' | JSMCarClub'">JSMCarClub</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
           rel="stylesheet">
 
     <style>
@@ -27,20 +29,6 @@
             color: #d4af37;
             font-weight: bold;
             font-size: 23px;
-        }
-
-        .sidebar a {
-            display: block;
-            color: #ddd;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-        }
-
-        .sidebar a:hover, .sidebar a.active {
-            background: #333;
-            color: #d4af37;
         }
 
         .content {
@@ -76,13 +64,8 @@
         }
 
         @media (max-width: 767px) {
-            .sidebar {
-                min-height: auto;
-            }
-
-            .content {
-                padding: 18px;
-            }
+            .sidebar { min-height: auto; }
+            .content { padding: 18px; }
         }
     </style>
 </head>
@@ -90,40 +73,17 @@
 <body>
 
 <div class="container-fluid">
-
     <div class="row">
 
-        <aside class="col-md-2 sidebar">
-
-            <div class="brand mb-4">JSMCarClub</div>
-
-            <a th:href="@{/admin/dashboard}">
-                Dashboard
-            </a>
-
-            <a th:href="@{/admin/vehiculos}">
-                Vehículos
-            </a>
-
-            <a th:href="@{/admin/fotografias/{id}(id=${vehiculo.id})}"
-               class="active">
-
-                Fotografías
-
-            </a>
-
-            <a th:href="@{/}">
-                Ver sitio web
-            </a>
-
+        <aside th:replace="~{fragments/admin-menu :: menu('vehiculos')}">
         </aside>
 
-        <main class="col-md-10 content">
+        <main class="col-md-9 col-lg-10 content">
 
             <div class="mb-4">
 
                 <h2 class="fw-bold"
-                    th:text="${fotografia.id == null ? 'Registrar fotografía' : 'Editar fotografía'}">
+                    th:text="${fotografia.id == null ? #messages.msg('photo.new') : #messages.msg('photo.edit')}">
 
                     Registrar fotografía
 
@@ -155,7 +115,7 @@
                            name="vehiculoId"
                            th:value="${vehiculo.id}">
 
-                    <h5 class="mb-3">
+                    <h5 class="mb-3" th:text="#{photo.information}">
                         Información de la fotografía
                     </h5>
 
@@ -163,7 +123,7 @@
 
                         <div class="col-12">
 
-                            <label for="url">
+                            <label for="url" th:text="#{photo.url}">
                                 URL de la fotografía
                             </label>
 
@@ -175,10 +135,10 @@
                                    placeholder="https://..."
                                    required>
 
-                            <div class="form-text">
+                            <div class="form-text"
+                                 th:text="#{photo.urlHelp}">
 
-                                Ingresa la dirección directa
-                                de una imagen.
+                                Ingresa la dirección directa de una imagen.
 
                             </div>
 
@@ -186,8 +146,11 @@
 
                         <div class="col-md-8">
 
-                            <label for="descripcion">
+                            <label for="descripcion"
+                                   th:text="#{photo.description}">
+
                                 Descripción
+
                             </label>
 
                             <input type="text"
@@ -195,13 +158,13 @@
                                    class="form-control"
                                    th:field="*{descripcion}"
                                    maxlength="150"
-                                   placeholder="Ejemplo: Vista frontal">
+                                   th:placeholder="#{photo.descriptionPlaceholder}">
 
                         </div>
 
                         <div class="col-md-4">
 
-                            <label for="orden">
+                            <label for="orden" th:text="#{photo.order}">
                                 Orden
                             </label>
 
@@ -212,10 +175,10 @@
                                    min="1"
                                    required>
 
-                            <div class="form-text">
+                            <div class="form-text"
+                                 th:text="#{photo.orderHelp}">
 
-                                El menor orden corresponde
-                                a la portada.
+                                El menor orden corresponde a la portada.
 
                             </div>
 
@@ -225,13 +188,14 @@
 
                     <hr class="my-4">
 
-                    <h5 class="mb-3">
+                    <h5 class="mb-3" th:text="#{photo.preview}">
                         Vista previa
                     </h5>
 
                     <button type="button"
                             class="btn btn-outline-dark mb-3"
-                            onclick="mostrarVistaPrevia()">
+                            onclick="mostrarVistaPrevia()"
+                            th:text="#{photo.show}">
 
                         Mostrar fotografía
 
@@ -241,10 +205,11 @@
 
                         <img id="vistaPrevia"
                              class="preview d-none"
-                             alt="Vista previa de la fotografía">
+                             th:alt="#{photo.previewAlt}">
 
                         <p id="errorImagen"
-                           class="text-danger d-none">
+                           class="text-danger d-none"
+                           th:text="#{photo.previewError}">
 
                             No fue posible cargar la imagen.
                             Verifica la dirección URL.
@@ -256,14 +221,16 @@
                     <div class="mt-4 d-flex gap-2">
 
                         <button type="submit"
-                                class="btn btn-gold px-4">
+                                class="btn btn-gold px-4"
+                                th:text="#{photo.save}">
 
                             Guardar fotografía
 
                         </button>
 
                         <a th:href="@{/admin/fotografias/{id}(id=${vehiculo.id})}"
-                           class="btn btn-outline-secondary px-4">
+                           class="btn btn-outline-secondary px-4"
+                           th:text="#{action.cancel}">
 
                             Cancelar
 
@@ -278,7 +245,6 @@
         </main>
 
     </div>
-
 </div>
 
 <script>
@@ -298,25 +264,29 @@
             if (direccion.protocol !== "http:" &&
                 direccion.protocol !== "https:") {
 
-                throw new Error("URL inválida");
+                throw new Error("Invalid URL");
+
             }
 
         } catch (e) {
 
             error.classList.remove("d-none");
             return;
+
         }
 
         imagen.onload = function () {
 
             imagen.classList.remove("d-none");
             error.classList.add("d-none");
+
         };
 
         imagen.onerror = function () {
 
             imagen.classList.add("d-none");
             error.classList.remove("d-none");
+
         };
 
         imagen.src = url;

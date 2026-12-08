@@ -1,11 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Catálogo | JSMCarClub</title>
+    <title th:text="#{catalog.title} + ' | JSMCarClub'">
+        Catálogo | JSMCarClub
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -94,6 +98,22 @@
             background: #101010;
             color: white;
         }
+
+        .language-switcher {
+            color: #ddd;
+        }
+
+        .language-switcher .btn {
+            color: #ddd;
+            border-color: #777;
+        }
+
+        .language-switcher .btn:hover,
+        .language-switcher .btn.active {
+            background-color: #d4af37;
+            border-color: #d4af37;
+            color: #111;
+        }
     </style>
 </head>
 
@@ -107,7 +127,8 @@
             JSMCARCLUB
         </a>
 
-        <button class="navbar-toggler" type="button"
+        <button class="navbar-toggler"
+                type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#menu">
 
@@ -121,8 +142,12 @@
 
                 <li class="nav-item">
 
-                    <a class="nav-link" th:href="@{/}">
+                    <a class="nav-link"
+                       th:href="@{/}"
+                       th:text="#{nav.home}">
+
                         Inicio
+
                     </a>
 
                 </li>
@@ -130,7 +155,8 @@
                 <li class="nav-item">
 
                     <a class="nav-link active"
-                       th:href="@{/catalogo}">
+                       th:href="@{/catalogo}"
+                       th:text="#{nav.catalog}">
 
                         Vehículos
 
@@ -142,7 +168,8 @@
                     th:unless="${usuarioAutenticado}">
 
                     <a class="btn btn-gold"
-                       th:href="@{/login}">
+                       th:href="@{/login}"
+                       th:text="#{nav.login}">
 
                         Iniciar sesión
 
@@ -154,7 +181,8 @@
                     th:if="${usuarioAutenticado}">
 
                     <a class="btn btn-gold"
-                       th:href="@{/perfil}">
+                       th:href="@{/perfil}"
+                       th:text="#{nav.profile}">
 
                         Mi perfil
 
@@ -168,13 +196,24 @@
                     <form th:action="@{/logout}" method="post">
 
                         <button type="submit"
-                                class="btn btn-outline-light">
+                                class="btn btn-outline-light"
+                                th:text="#{nav.logout}">
 
                             Cerrar sesión
 
                         </button>
 
                     </form>
+
+                </li>
+
+                <!-- SELECTOR DE IDIOMA -->
+
+                <li class="nav-item ms-lg-3 mt-3 mt-lg-0
+                           language-switcher">
+
+                    <div th:replace="~{fragments/idioma :: selectorIdioma}">
+                    </div>
 
                 </li>
 
@@ -190,11 +229,19 @@
 
     <div class="container">
 
-        <p class="gold fw-bold mb-2">JSMCARCLUB</p>
+        <p class="gold fw-bold mb-2">
+            JSMCARCLUB
+        </p>
 
-        <h1 class="fw-bold">Nuestro catálogo</h1>
+        <h1 class="fw-bold"
+            th:text="#{catalog.title}">
 
-        <p class="text-light mb-0">
+            Nuestro catálogo
+
+        </h1>
+
+        <p class="text-light mb-0"
+           th:text="#{catalog.subtitle}">
 
             Descubre vehículos seleccionados para encontrar
             tu próximo automóvil.
@@ -213,8 +260,11 @@
           method="get"
           class="filter-box mb-5">
 
-        <h5 class="fw-bold mb-3">
+        <h5 class="fw-bold mb-3"
+            th:text="#{catalog.searchTitle}">
+
             Encuentra tu vehículo
+
         </h5>
 
         <div class="row g-3">
@@ -223,15 +273,19 @@
 
             <div class="col-lg-4 col-md-6">
 
-                <label for="buscar" class="form-label">
+                <label for="buscar"
+                       class="form-label"
+                       th:text="#{action.search}">
+
                     Buscar
+
                 </label>
 
                 <input type="text"
                        id="buscar"
                        name="buscar"
                        class="form-control"
-                       placeholder="Marca o modelo"
+                       th:placeholder="#{catalog.searchPlaceholder}"
                        th:value="${buscar}">
 
             </div>
@@ -240,21 +294,29 @@
 
             <div class="col-lg-3 col-md-6">
 
-                <label for="marcaId" class="form-label">
+                <label for="marcaId"
+                       class="form-label"
+                       th:text="#{vehicle.brand}">
+
                     Marca
+
                 </label>
 
                 <select name="marcaId"
                         id="marcaId"
                         class="form-select">
 
-                    <option value="">Todas</option>
+                    <option value=""
+                            th:text="#{catalog.allFeminine}">
+
+                        Todas
+
+                    </option>
 
                     <option th:each="marca : ${marcas}"
                             th:value="${marca.id}"
                             th:text="${marca.nombre}"
                             th:selected="${marcaId != null and marcaId.equals(marca.id)}">
-
                     </option>
 
                 </select>
@@ -265,21 +327,29 @@
 
             <div class="col-lg-3 col-md-6">
 
-                <label for="tipoId" class="form-label">
+                <label for="tipoId"
+                       class="form-label"
+                       th:text="#{vehicle.type}">
+
                     Tipo
+
                 </label>
 
                 <select name="tipoId"
                         id="tipoId"
                         class="form-select">
 
-                    <option value="">Todos</option>
+                    <option value=""
+                            th:text="#{catalog.all}">
+
+                        Todos
+
+                    </option>
 
                     <option th:each="tipo : ${tipos}"
                             th:value="${tipo.id}"
-                            th:text="${tipo.nombre}"
+                            th:text="${#messages.msgOrNull('vehicleType.' + tipo.nombre) ?: tipo.nombre}"
                             th:selected="${tipoId != null and tipoId.equals(tipo.id)}">
-
                     </option>
 
                 </select>
@@ -290,21 +360,29 @@
 
             <div class="col-lg-2 col-md-6">
 
-                <label for="anio" class="form-label">
+                <label for="anio"
+                       class="form-label"
+                       th:text="#{vehicle.year}">
+
                     Año
+
                 </label>
 
                 <select name="anio"
                         id="anio"
                         class="form-select">
 
-                    <option value="">Todos</option>
+                    <option value=""
+                            th:text="#{catalog.all}">
+
+                        Todos
+
+                    </option>
 
                     <option th:each="a : ${anios}"
                             th:value="${a}"
                             th:text="${a}"
                             th:selected="${anio != null and anio.equals(a)}">
-
                     </option>
 
                 </select>
@@ -316,7 +394,8 @@
             <div class="col-lg-3 col-md-6">
 
                 <label for="combustibleId"
-                       class="form-label">
+                       class="form-label"
+                       th:text="#{vehicle.fuel}">
 
                     Combustible
 
@@ -326,13 +405,17 @@
                         id="combustibleId"
                         class="form-select">
 
-                    <option value="">Todos</option>
+                    <option value=""
+                            th:text="#{catalog.all}">
+
+                        Todos
+
+                    </option>
 
                     <option th:each="combustible : ${combustibles}"
                             th:value="${combustible.id}"
-                            th:text="${combustible.nombre}"
+                            th:text="${#messages.msgOrNull('fuel.' + combustible.nombre) ?: combustible.nombre}"
                             th:selected="${combustibleId != null and combustibleId.equals(combustible.id)}">
-
                     </option>
 
                 </select>
@@ -344,7 +427,8 @@
             <div class="col-lg-3 col-md-6">
 
                 <label for="transmisionId"
-                       class="form-label">
+                       class="form-label"
+                       th:text="#{vehicle.transmission}">
 
                     Transmisión
 
@@ -354,13 +438,17 @@
                         id="transmisionId"
                         class="form-select">
 
-                    <option value="">Todas</option>
+                    <option value=""
+                            th:text="#{catalog.allFeminine}">
+
+                        Todas
+
+                    </option>
 
                     <option th:each="transmision : ${transmisiones}"
                             th:value="${transmision.id}"
-                            th:text="${transmision.nombre}"
+                            th:text="${#messages.msgOrNull('transmission.' + transmision.nombre) ?: transmision.nombre}"
                             th:selected="${transmisionId != null and transmisionId.equals(transmision.id)}">
-
                     </option>
 
                 </select>
@@ -371,15 +459,19 @@
 
             <div class="col-lg-3 col-md-6">
 
-                <label for="precioMin" class="form-label">
+                <label for="precioMin"
+                       class="form-label"
+                       th:text="#{vehicle.minPrice}">
+
                     Precio mínimo
+
                 </label>
 
                 <input type="number"
                        id="precioMin"
                        name="precioMin"
                        class="form-control"
-                       placeholder="₡ Mínimo"
+                       th:placeholder="'₡ ' + #{vehicle.minPrice}"
                        min="0"
                        step="0.01"
                        th:value="${precioMin}">
@@ -390,15 +482,19 @@
 
             <div class="col-lg-3 col-md-6">
 
-                <label for="precioMax" class="form-label">
+                <label for="precioMax"
+                       class="form-label"
+                       th:text="#{vehicle.maxPrice}">
+
                     Precio máximo
+
                 </label>
 
                 <input type="number"
                        id="precioMax"
                        name="precioMax"
                        class="form-control"
-                       placeholder="₡ Máximo"
+                       th:placeholder="'₡ ' + #{vehicle.maxPrice}"
                        min="0"
                        step="0.01"
                        th:value="${precioMax}">
@@ -411,14 +507,16 @@
                     align-items-center gap-3 mt-4">
 
             <button type="submit"
-                    class="btn btn-gold px-4">
+                    class="btn btn-gold px-4"
+                    th:text="#{action.filter}">
 
                 Filtrar
 
             </button>
 
             <a th:href="@{/catalogo}"
-               class="btn btn-outline-secondary px-4">
+               class="btn btn-outline-secondary px-4"
+               th:text="#{action.clear}">
 
                 Limpiar filtros
 
@@ -435,18 +533,24 @@
 
         <div>
 
-            <h3 class="fw-bold mb-1">
+            <h3 class="fw-bold mb-1"
+                th:text="#{catalog.results}">
+
                 Vehículos disponibles
+
             </h3>
 
-            <p class="text-secondary mb-0">
+            <p class="text-secondary mb-0"
+               th:text="#{catalog.explore}">
+
                 Explora nuestra selección.
+
             </p>
 
         </div>
 
         <span class="badge text-bg-dark"
-              th:text="${#lists.size(vehiculos)} + ' vehículos'">
+              th:text="#{catalog.count(${#lists.size(vehiculos)})}">
 
             0 vehículos
 
@@ -472,8 +576,11 @@
                                 align-items-center justify-content-center"
                          th:unless="${portadas.containsKey(vehiculo.id)}">
 
-                        <span class="text-secondary">
+                        <span class="text-secondary"
+                              th:text="#{catalog.noImage}">
+
                             Fotografía próximamente
+
                         </span>
 
                     </div>
@@ -521,14 +628,14 @@
                         </span>
 
                         <span class="badge text-bg-light"
-                              th:text="${vehiculo.transmision.nombre}">
+                              th:text="${#messages.msgOrNull('transmission.' + vehiculo.transmision.nombre) ?: vehiculo.transmision.nombre}">
 
                             Transmisión
 
                         </span>
 
                         <span class="badge text-bg-light"
-                              th:text="${vehiculo.combustible.nombre}">
+                              th:text="${#messages.msgOrNull('fuel.' + vehiculo.combustible.nombre) ?: vehiculo.combustible.nombre}">
 
                             Combustible
 
@@ -544,7 +651,8 @@
                     </p>
 
                     <a th:href="@{/vehiculo/{id}(id=${vehiculo.id})}"
-                       class="btn btn-dark w-100">
+                       class="btn btn-dark w-100"
+                       th:text="#{action.details}">
 
                         Ver detalles
 
@@ -561,16 +669,22 @@
 
             <div class="text-center bg-white rounded-3 p-5">
 
-                <h4>No encontramos vehículos</h4>
+                <h4 th:text="#{catalog.empty}">
 
-                <p class="text-secondary">
+                    No encontramos vehículos
+
+                </h4>
+
+                <p class="text-secondary"
+                   th:text="#{catalog.emptyDescription}">
 
                     Intenta modificar los filtros de búsqueda.
 
                 </p>
 
                 <a th:href="@{/catalogo}"
-                   class="btn btn-gold">
+                   class="btn btn-gold"
+                   th:text="#{catalog.viewAll}">
 
                     Ver todos los vehículos
 
@@ -592,7 +706,8 @@
             JSMCARCLUB
         </h5>
 
-        <p class="mb-1">
+        <p class="mb-1"
+           th:text="#{home.footer}">
 
             Encuentra tu próximo vehículo con nosotros.
 
@@ -600,7 +715,11 @@
 
         <small class="text-secondary">
 
-            © 2026 JSMCarClub. Todos los derechos reservados.
+            © 2026 JSMCarClub.
+
+            <span th:text="#{app.copyright}">
+                Todos los derechos reservados.
+            </span>
 
         </small>
 

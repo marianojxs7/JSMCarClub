@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Transacciones | JSMCarClub</title>
+    <title th:text="#{transaction.title} + ' | JSMCarClub'">JSMCarClub</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
           rel="stylesheet">
 
@@ -30,30 +29,6 @@
             color: #d4af37;
             font-weight: bold;
             font-size: 23px;
-        }
-
-        .sidebar a,
-        .sidebar .logout-button {
-            display: block;
-            color: #ddd;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active,
-        .sidebar .logout-button:hover {
-            background: #333;
-            color: #d4af37;
-        }
-
-        .logout-button {
-            background: transparent;
-            border: none;
-            text-align: left;
-            width: 100%;
         }
 
         .content {
@@ -87,13 +62,8 @@
         }
 
         @media (max-width: 767px) {
-            .sidebar {
-                min-height: auto;
-            }
-
-            .content {
-                padding: 18px;
-            }
+            .sidebar { min-height: auto; }
+            .content { padding: 18px; }
         }
     </style>
 </head>
@@ -101,90 +71,27 @@
 <body>
 
 <div class="container-fluid">
-
     <div class="row">
 
-        <aside class="col-md-2 sidebar">
-
-            <div class="brand mb-4">
-                JSMCARCLUB
-            </div>
-
-            <a th:href="@{/admin/dashboard}">
-                <i class="bi bi-speedometer2"></i>
-                Dashboard
-            </a>
-
-            <a th:href="@{/admin/vehiculos}">
-                <i class="bi bi-car-front"></i>
-                Vehículos
-            </a>
-
-            <a th:href="@{/admin/vehiculos/nuevo}">
-                <i class="bi bi-plus-circle"></i>
-                Registrar vehículo
-            </a>
-
-            <a th:href="@{/admin/marcas}">
-                <i class="bi bi-tags"></i>
-                Marcas
-            </a>
-
-            <a th:href="@{/admin/tipos}">
-                <i class="bi bi-list-ul"></i>
-                Tipos de vehículos
-            </a>
-
-            <a th:href="@{/admin/transacciones}"
-               class="active">
-
-                <i class="bi bi-credit-card"></i>
-                Transacciones
-
-            </a>
-
-            <a th:if="${administradorAutenticado}"
-               th:href="@{/admin/usuarios}">
-
-                <i class="bi bi-people"></i>
-                Usuarios
-
-            </a>
-
-            <hr class="border-secondary">
-
-            <a th:href="@{/}">
-                <i class="bi bi-house"></i>
-                Ver sitio web
-            </a>
-
-            <form th:action="@{/logout}" method="post">
-
-                <button type="submit"
-                        class="logout-button">
-
-                    <i class="bi bi-box-arrow-right"></i>
-                    Cerrar sesión
-
-                </button>
-
-            </form>
-
+        <aside th:replace="~{fragments/admin-menu :: menu('transacciones')}">
         </aside>
 
-        <main class="col-md-10 content">
+        <main class="col-md-9 col-lg-10 content">
 
             <div class="d-flex justify-content-between
                         align-items-center mb-4 flex-wrap gap-3">
 
                 <div>
 
-                    <h2 class="fw-bold">
+                    <h2 class="fw-bold" th:text="#{transaction.title}">
                         Gestión de transacciones
                     </h2>
 
-                    <p class="text-secondary mb-0">
+                    <p class="text-secondary mb-0"
+                       th:text="#{transaction.subtitle}">
+
                         Administración de publicaciones premium.
+
                     </p>
 
                 </div>
@@ -193,7 +100,10 @@
                    class="btn btn-gold">
 
                     <i class="bi bi-plus-circle"></i>
-                    Registrar transacción
+
+                    <span th:text="#{transaction.new}">
+                        Registrar transacción
+                    </span>
 
                 </a>
 
@@ -226,8 +136,11 @@
 
                         </div>
 
-                        <span class="text-secondary">
+                        <span class="text-secondary"
+                              th:text="#{transaction.total}">
+
                             Total transacciones
+
                         </span>
 
                     </div>
@@ -247,8 +160,11 @@
 
                         </div>
 
-                        <span class="text-secondary">
+                        <span class="text-secondary"
+                              th:text="#{transaction.completed}">
+
                             Transacciones completadas
+
                         </span>
 
                     </div>
@@ -268,8 +184,11 @@
 
                         </div>
 
-                        <span class="text-secondary">
+                        <span class="text-secondary"
+                              th:text="#{transaction.income}">
+
                             Ingresos registrados
+
                         </span>
 
                     </div>
@@ -278,12 +197,15 @@
 
             </div>
 
-            <!-- HISTORIAL DE TRANSACCIONES -->
+            <!-- HISTORIAL -->
 
             <div class="card shadow-sm p-4">
 
-                <h5 class="fw-bold mb-4">
+                <h5 class="fw-bold mb-4"
+                    th:text="#{transaction.history}">
+
                     Historial de transacciones
+
                 </h5>
 
                 <div class="table-responsive">
@@ -293,16 +215,14 @@
                         <thead>
 
                             <tr>
-
                                 <th>ID</th>
-                                <th>Vehículo</th>
-                                <th>Servicio</th>
-                                <th>Monto</th>
-                                <th>Método de pago</th>
-                                <th>Estado</th>
-                                <th>Registrado por</th>
-                                <th>Fecha</th>
-
+                                <th th:text="#{vehicle.title}">Vehículo</th>
+                                <th th:text="#{transaction.service}">Servicio</th>
+                                <th th:text="#{transaction.amount}">Monto</th>
+                                <th th:text="#{transaction.payment}">Método de pago</th>
+                                <th th:text="#{transaction.status}">Estado</th>
+                                <th th:text="#{transaction.registeredBy}">Registrado por</th>
+                                <th th:text="#{transaction.date}">Fecha</th>
                             </tr>
 
                         </thead>
@@ -311,18 +231,15 @@
 
                             <tr th:each="transaccion : ${transacciones}">
 
-                                <td th:text="${transaccion.id}">
-                                </td>
+                                <td th:text="${transaccion.id}"></td>
 
                                 <td>
 
-                                    <strong
-                                        th:text="${transaccion.vehiculo.marca.nombre + ' ' + transaccion.vehiculo.modelo}">
+                                    <strong th:text="${transaccion.vehiculo.marca.nombre + ' ' + transaccion.vehiculo.modelo}">
                                     </strong>
 
-                                    <small
-                                        class="d-block text-secondary"
-                                        th:text="${transaccion.vehiculo.placa}">
+                                    <small class="d-block text-secondary"
+                                           th:text="${transaccion.vehiculo.placa}">
                                     </small>
 
                                 </td>
@@ -330,15 +247,15 @@
                                 <td>
 
                                     <span class="badge text-bg-warning"
-                                          th:if="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}">
+                                          th:if="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}"
+                                          th:text="#{status.premium}">
 
                                         Premium
 
                                     </span>
 
-                                    <span
-                                        th:unless="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}"
-                                        th:text="${transaccion.tipoServicio}">
+                                    <span th:unless="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}"
+                                          th:text="${transaccion.tipoServicio}">
                                     </span>
 
                                 </td>
@@ -347,23 +264,22 @@
                                     th:text="${'₡' + #numbers.formatDecimal(transaccion.monto, 1, 'COMMA', 2, 'POINT')}">
                                 </td>
 
-                                <td th:text="${#strings.replace(transaccion.metodoPago, '_', ' ')}">
+                                <td th:text="${#messages.msgOrNull('payment.' + transaccion.metodoPago) ?: transaccion.metodoPago}">
                                 </td>
 
                                 <td>
 
-                                    <span
-                                        th:if="${transaccion.estado == 'COMPLETADA'}"
-                                        class="badge text-bg-success">
+                                    <span th:if="${transaccion.estado == 'COMPLETADA'}"
+                                          class="badge text-bg-success"
+                                          th:text="#{transactionStatus.COMPLETADA}">
 
                                         Completada
 
                                     </span>
 
-                                    <span
-                                        th:unless="${transaccion.estado == 'COMPLETADA'}"
-                                        class="badge text-bg-secondary"
-                                        th:text="${transaccion.estado}">
+                                    <span th:unless="${transaccion.estado == 'COMPLETADA'}"
+                                          class="badge text-bg-secondary"
+                                          th:text="${#messages.msgOrNull('transactionStatus.' + transaccion.estado) ?: transaccion.estado}">
                                     </span>
 
                                 </td>
@@ -379,7 +295,8 @@
                             <tr th:if="${#lists.isEmpty(transacciones)}">
 
                                 <td colspan="8"
-                                    class="text-center text-secondary py-5">
+                                    class="text-center text-secondary py-5"
+                                    th:text="#{transaction.empty}">
 
                                     No hay transacciones registradas.
 
@@ -396,13 +313,18 @@
             </div>
 
             <p class="text-secondary small mt-4">
-                JSMCarClub © 2026 | Administración de la plataforma
+
+                JSMCarClub © 2026 |
+
+                <span th:text="#{admin.footer}">
+                    Administración de la plataforma
+                </span>
+
             </p>
 
         </main>
 
     </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">

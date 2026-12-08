@@ -1,10 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Gestión de vehículos | JSMCarClub</title>
+
+    <title th:text="#{vehicle.management} + ' | JSMCarClub'">
+        Gestión de vehículos | JSMCarClub
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -31,20 +36,6 @@
             font-size: 23px;
         }
 
-        .sidebar a {
-            display: block;
-            color: #ddd;
-            text-decoration: none;
-            padding: 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-        }
-
-        .sidebar a:hover, .sidebar a.active {
-            background: #333;
-            color: #d4af37;
-        }
-
         .content {
             padding: 35px;
         }
@@ -69,6 +60,14 @@
             background: #202020;
             color: white;
         }
+
+        @media (max-width: 767px) {
+
+            .content {
+                padding: 18px;
+            }
+
+        }
     </style>
 </head>
 
@@ -78,40 +77,30 @@
 
     <div class="row">
 
-        <aside class="col-md-2 sidebar">
+        <!-- MENU LATERAL -->
 
-            <div class="brand mb-4">JSMCarClub</div>
-
-            <a th:href="@{/admin/dashboard}">
-                <i class="bi bi-speedometer2"></i>
-                Dashboard
-            </a>
-
-            <a th:href="@{/admin/vehiculos}" class="active">
-                <i class="bi bi-car-front"></i>
-                Vehículos
-            </a>
-
-            <a th:href="@{/}">
-                <i class="bi bi-house"></i>
-                Ver sitio web
-            </a>
-
+        <aside th:replace="~{fragments/admin-menu :: menu('vehiculos')}">
         </aside>
 
-        <main class="col-md-10 content">
+        <main class="col-md-9 col-lg-10 content">
 
             <div class="d-flex justify-content-between
                         align-items-center mb-4 flex-wrap gap-3">
 
                 <div>
 
-                    <h2 class="fw-bold">
+                    <h2 class="fw-bold"
+                        th:text="#{vehicle.management}">
+
                         Gestión de vehículos
+
                     </h2>
 
-                    <p class="text-secondary">
+                    <p class="text-secondary"
+                       th:text="#{vehicle.managementSubtitle}">
+
                         Administra las publicaciones de JSMCarClub.
+
                     </p>
 
                 </div>
@@ -120,11 +109,32 @@
                    class="btn btn-gold">
 
                     <i class="bi bi-plus-circle"></i>
-                    Registrar vehículo
+
+                    <span th:text="#{vehicle.new}">
+
+                        Registrar vehículo
+
+                    </span>
 
                 </a>
 
             </div>
+
+            <!-- MENSAJES DE CONFIRMACION Y ERROR -->
+
+            <div th:if="${mensaje}"
+                 th:text="${mensaje}"
+                 class="alert alert-success"
+                 role="alert">
+            </div>
+
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger"
+                 role="alert">
+            </div>
+
+            <!-- LISTADO DE VEHICULOS -->
 
             <div class="card shadow-sm p-4">
 
@@ -135,13 +145,49 @@
                         <thead>
 
                             <tr>
-                                <th>Placa</th>
-                                <th>Vehículo</th>
-                                <th>Año</th>
-                                <th>Precio</th>
-                                <th>Estado</th>
-                                <th>Publicación</th>
-                                <th>Acciones</th>
+
+                                <th th:text="#{vehicle.plate}">
+
+                                    Placa
+
+                                </th>
+
+                                <th th:text="#{vehicle.title}">
+
+                                    Vehículo
+
+                                </th>
+
+                                <th th:text="#{vehicle.year}">
+
+                                    Año
+
+                                </th>
+
+                                <th th:text="#{vehicle.price}">
+
+                                    Precio
+
+                                </th>
+
+                                <th th:text="#{vehicle.status}">
+
+                                    Estado
+
+                                </th>
+
+                                <th th:text="#{vehicle.publication}">
+
+                                    Publicación
+
+                                </th>
+
+                                <th th:text="#{admin.actions}">
+
+                                    Acciones
+
+                                </th>
+
                             </tr>
 
                         </thead>
@@ -150,16 +196,19 @@
 
                             <tr th:each="vehiculo : ${vehiculos}">
 
-                                <td th:text="${vehiculo.placa}"></td>
+                                <td th:text="${vehiculo.placa}">
+                                </td>
 
                                 <td>
 
-                                    <strong th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
+                                    <strong
+                                        th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
                                     </strong>
 
                                 </td>
 
-                                <td th:text="${vehiculo.anio}"></td>
+                                <td th:text="${vehiculo.anio}">
+                                </td>
 
                                 <td th:text="${'₡' + #numbers.formatDecimal(vehiculo.precio, 1, 'COMMA', 2, 'POINT')}">
                                 </td>
@@ -167,14 +216,16 @@
                                 <td>
 
                                     <span th:if="${vehiculo.activo}"
-                                          class="badge bg-success">
+                                          class="badge bg-success"
+                                          th:text="#{status.active}">
 
                                         Activo
 
                                     </span>
 
                                     <span th:unless="${vehiculo.activo}"
-                                          class="badge bg-secondary">
+                                          class="badge bg-secondary"
+                                          th:text="#{status.inactive}">
 
                                         Inactivo
 
@@ -185,14 +236,16 @@
                                 <td>
 
                                     <span th:if="${vehiculo.premium}"
-                                          class="badge text-bg-warning">
+                                          class="badge text-bg-warning"
+                                          th:text="#{status.premium}">
 
                                         Premium
 
                                     </span>
 
                                     <span th:unless="${vehiculo.premium}"
-                                          class="badge bg-light text-dark">
+                                          class="badge bg-light text-dark"
+                                          th:text="#{status.standard}">
 
                                         Estándar
 
@@ -202,33 +255,40 @@
 
                                 <td>
 
+                                    <!-- EDITAR VEHICULO -->
+
                                     <a th:href="@{/admin/vehiculos/editar/{id}(id=${vehiculo.id})}"
                                        class="btn btn-sm btn-outline-primary"
-                                       title="Editar vehículo"
-                                       aria-label="Editar vehículo">
+                                       th:title="#{vehicle.edit}"
+                                       th:attr="aria-label=#{vehicle.edit}">
 
                                         <i class="bi bi-pencil"></i>
 
                                     </a>
 
+                                    <!-- GESTIONAR FOTOGRAFIAS -->
+
                                     <a th:href="@{/admin/fotografias/{id}(id=${vehiculo.id})}"
                                        class="btn btn-sm btn-outline-warning"
-                                       title="Gestionar fotografías"
-                                       aria-label="Gestionar fotografías">
+                                       th:title="#{vehicle.managePhotos}"
+                                       th:attr="aria-label=#{vehicle.managePhotos}">
 
                                         <i class="bi bi-images"></i>
 
                                     </a>
 
+                                    <!-- ELIMINAR VEHICULO -->
+
                                     <form th:action="@{/admin/vehiculos/eliminar/{id}(id=${vehiculo.id})}"
                                           method="post"
                                           class="d-inline"
-                                          onsubmit="return confirm('¿Deseas eliminar este vehículo?');">
+                                          th:attr="data-confirm=#{vehicle.confirmDelete}"
+                                          onsubmit="return confirm(this.dataset.confirm);">
 
                                         <button type="submit"
                                                 class="btn btn-sm btn-outline-danger"
-                                                title="Eliminar vehículo"
-                                                aria-label="Eliminar vehículo">
+                                                th:title="#{vehicle.delete}"
+                                                th:attr="aria-label=#{vehicle.delete}">
 
                                             <i class="bi bi-trash"></i>
 
@@ -243,7 +303,8 @@
                             <tr th:if="${#lists.isEmpty(vehiculos)}">
 
                                 <td colspan="7"
-                                    class="text-center text-secondary py-4">
+                                    class="text-center text-secondary py-4"
+                                    th:text="#{admin.noVehicles}">
 
                                     No hay vehículos registrados.
 

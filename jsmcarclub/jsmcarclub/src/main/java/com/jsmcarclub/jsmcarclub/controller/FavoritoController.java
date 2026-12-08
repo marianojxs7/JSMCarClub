@@ -1,4 +1,3 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Favorito;
@@ -9,6 +8,7 @@ import com.jsmcarclub.jsmcarclub.service.FavoritoService;
 import com.jsmcarclub.jsmcarclub.service.FotografiaService;
 import com.jsmcarclub.jsmcarclub.service.UsuarioService;
 import com.jsmcarclub.jsmcarclub.service.VehiculoService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import java.security.Principal;
 import java.util.List;
@@ -29,17 +29,20 @@ public class FavoritoController {
     private final UsuarioService usuarioService;
     private final VehiculoService vehiculoService;
     private final FotografiaService fotografiaService;
+    private final MensajeService mensajeService;
 
     public FavoritoController(
             FavoritoService favoritoService,
             UsuarioService usuarioService,
             VehiculoService vehiculoService,
-            FotografiaService fotografiaService) {
+            FotografiaService fotografiaService,
+            MensajeService mensajeService) {
 
         this.favoritoService = favoritoService;
         this.usuarioService = usuarioService;
         this.vehiculoService = vehiculoService;
         this.fotografiaService = fotografiaService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping
@@ -113,7 +116,7 @@ public class FavoritoController {
 
             redirectAttributes.addFlashAttribute(
                     "exito",
-                    "Vehículo agregado a tus favoritos.");
+                    mensajeService.obtener("success.favoriteAdded"));
 
         } catch (IllegalArgumentException e) {
 
@@ -125,8 +128,7 @@ public class FavoritoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "No fue posible agregar el favorito. "
-                    + "Comprueba que no esté guardado.");
+                    mensajeService.obtener("error.favoriteAdd"));
         }
 
         return "redirect:/vehiculo/" + id;
@@ -152,7 +154,7 @@ public class FavoritoController {
 
         redirectAttributes.addFlashAttribute(
                 "exito",
-                "Vehículo eliminado de tus favoritos.");
+                mensajeService.obtener("success.favoriteRemoved"));
 
         if ("detalle".equals(origen)) {
 

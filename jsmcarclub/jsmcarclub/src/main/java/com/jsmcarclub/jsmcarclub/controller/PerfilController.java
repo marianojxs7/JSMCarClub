@@ -1,8 +1,8 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Usuario;
 import com.jsmcarclub.jsmcarclub.service.UsuarioService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import java.security.Principal;
 
@@ -19,9 +19,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PerfilController {
 
     private final UsuarioService usuarioService;
+    private final MensajeService mensajeService;
 
-    public PerfilController(UsuarioService usuarioService) {
+    public PerfilController(
+            UsuarioService usuarioService,
+            MensajeService mensajeService) {
+
         this.usuarioService = usuarioService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping
@@ -57,7 +62,7 @@ public class PerfilController {
 
             redirectAttributes.addFlashAttribute(
                     "exito",
-                    "Tu perfil fue actualizado correctamente.");
+                    mensajeService.obtener("success.profileUpdated"));
 
         } catch (IllegalArgumentException e) {
 

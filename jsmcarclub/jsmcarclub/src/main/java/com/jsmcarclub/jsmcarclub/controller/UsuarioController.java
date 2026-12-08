@@ -1,9 +1,9 @@
-
 package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Usuario;
 import com.jsmcarclub.jsmcarclub.service.UsuarioService;
 import com.jsmcarclub.jsmcarclub.service.RolService;
+import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
 import java.security.Principal;
 
@@ -18,13 +18,16 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
     private final RolService rolService;
+    private final MensajeService mensajeService;
 
     public UsuarioController(
             UsuarioService usuarioService,
-            RolService rolService) {
+            RolService rolService,
+            MensajeService mensajeService) {
 
         this.usuarioService = usuarioService;
         this.rolService = rolService;
+        this.mensajeService = mensajeService;
     }
 
     @GetMapping
@@ -54,7 +57,7 @@ public class UsuarioController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El usuario seleccionado no existe.");
+                    mensajeService.obtener("error.selectedUserNotFound"));
 
             return "redirect:/admin/usuarios";
         }
@@ -90,7 +93,7 @@ public class UsuarioController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "Usuario actualizado correctamente.");
+                    mensajeService.obtener("success.userUpdated"));
 
             return "redirect:/admin/usuarios";
 

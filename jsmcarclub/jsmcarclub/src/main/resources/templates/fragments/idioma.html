@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <div th:fragment="selectorIdioma"
+         class="d-flex align-items-center gap-2">
+
+        <span class="small"
+              th:text="#{language.label}">
+            Idioma
+        </span>
+
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                th:classappend="${#locale.language == 'es' ? 'active' : ''}"
+                th:title="#{language.spanish}"
+                onclick="cambiarIdiomaJSM('es')">
+
+            ES
+
+        </button>
+
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                th:classappend="${#locale.language == 'en' ? 'active' : ''}"
+                th:title="#{language.english}"
+                onclick="cambiarIdiomaJSM('en')">
+
+            EN
+
+        </button>
+
+        <script>
+            function cambiarIdiomaJSM(idioma) {
+
+                const url = new URL(window.location.href);
+
+                url.searchParams.set("lang", idioma);
+
+                window.location.href = url.toString();
+            }
+        </script>
+
+    </div>
+
+</body>
+</html>

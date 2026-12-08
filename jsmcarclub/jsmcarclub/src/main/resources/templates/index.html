@@ -1,11 +1,16 @@
 
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>JSMCarClub | Vehículos seleccionados</title>
+    <title th:text="#{home.pageTitle}">
+        JSMCarClub | Vehículos seleccionados
+    </title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
@@ -88,12 +93,32 @@
             background-color: #101010;
             color: white;
         }
+
+        /* SELECTOR DE IDIOMA */
+
+        .language-switcher {
+            color: #ddd;
+        }
+
+        .language-switcher .btn {
+            color: #ddd;
+            border-color: #777;
+        }
+
+        .language-switcher .btn:hover,
+        .language-switcher .btn.active {
+            background-color: #d4af37;
+            border-color: #d4af37;
+            color: #111;
+        }
+
     </style>
 </head>
 
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark">
+
     <div class="container">
 
         <a class="navbar-brand" th:href="@{/}">
@@ -103,7 +128,9 @@
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#menu">
+
             <span class="navbar-toggler-icon"></span>
+
         </button>
 
         <div class="collapse navbar-collapse" id="menu">
@@ -111,22 +138,50 @@
             <ul class="navbar-nav ms-auto align-items-lg-center">
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/}">Inicio</a>
+
+                    <a class="nav-link"
+                       th:href="@{/}"
+                       th:text="#{nav.home}">
+
+                        Inicio
+
+                    </a>
+
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" th:href="@{/catalogo}">Vehículos</a>
+
+                    <a class="nav-link"
+                       th:href="@{/catalogo}"
+                       th:text="#{nav.catalog}">
+
+                        Vehículos
+
+                    </a>
+
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="#nosotros">Nosotros</a>
+
+                    <a class="nav-link"
+                       href="#nosotros"
+                       th:text="#{nav.about}">
+
+                        Nosotros
+
+                    </a>
+
                 </li>
 
                 <li class="nav-item ms-lg-3"
                     th:unless="${usuarioAutenticado}">
 
-                    <a class="btn btn-gold" th:href="@{/login}">
+                    <a class="btn btn-gold"
+                       th:href="@{/login}"
+                       th:text="#{nav.login}">
+
                         Iniciar sesión
+
                     </a>
 
                 </li>
@@ -134,8 +189,12 @@
                 <li class="nav-item ms-lg-3"
                     th:if="${usuarioAutenticado}">
 
-                    <a class="btn btn-gold" th:href="@{/perfil}">
+                    <a class="btn btn-gold"
+                       th:href="@{/perfil}"
+                       th:text="#{nav.profile}">
+
                         Mi perfil
+
                     </a>
 
                 </li>
@@ -143,60 +202,118 @@
                 <li class="nav-item ms-lg-2 mt-2 mt-lg-0"
                     th:if="${usuarioAutenticado}">
 
-                    <form th:action="@{/logout}" method="post">
+                    <form th:action="@{/logout}"
+                          method="post">
 
                         <button type="submit"
-                                class="btn btn-outline-light">
+                                class="btn btn-outline-light"
+                                th:text="#{nav.logout}">
+
                             Cerrar sesión
+
                         </button>
 
                     </form>
 
                 </li>
 
+                <!-- SELECTOR DE IDIOMA REUTILIZABLE -->
+
+                <li class="nav-item ms-lg-3 mt-3 mt-lg-0
+                           language-switcher">
+
+                    <div th:replace="~{fragments/idioma :: selectorIdioma}">
+                    </div>
+
+                </li>
+
             </ul>
+
         </div>
+
     </div>
+
 </nav>
 
 <section class="hero">
+
     <div class="container">
 
         <div class="col-lg-7">
 
-            <p class="gold fw-bold">
+            <p class="gold fw-bold"
+               th:text="#{home.hero.label}">
+
                 ENCUENTRA TU PRÓXIMO VEHÍCULO
+
             </p>
 
             <h1>
-                El vehículo que buscas,
-                <span class="gold">está aquí.</span>
+
+                <span th:text="#{home.hero.title}">
+                    El vehículo que buscas,
+                </span>
+
+                <span class="gold"
+                      th:text="#{home.hero.highlight}">
+
+                    está aquí.
+
+                </span>
+
             </h1>
 
-            <p class="lead mt-3">
+            <p class="lead mt-3"
+               th:text="#{home.hero.description}">
+
                 Explora nuestro catálogo de vehículos seleccionados
                 y encuentra la opción ideal para ti.
+
             </p>
 
-            <a th:href="@{/catalogo}" class="btn btn-gold btn-lg mt-3">
+            <a th:href="@{/catalogo}"
+               class="btn btn-gold btn-lg mt-3"
+               th:text="#{home.hero.button}">
+
                 Explorar vehículos
+
             </a>
 
         </div>
+
     </div>
+
 </section>
 
 <section class="container py-5">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between
+                align-items-center mb-4">
 
         <div>
-            <p class="gold fw-bold mb-1">SELECCIÓN ESPECIAL</p>
-            <h2 class="section-title">Vehículos Premium</h2>
+
+            <p class="gold fw-bold mb-1"
+               th:text="#{home.selection}">
+
+                SELECCIÓN ESPECIAL
+
+            </p>
+
+            <h2 class="section-title"
+                th:text="#{home.premium.title}">
+
+                Vehículos Premium
+
+            </h2>
+
         </div>
 
-        <a th:href="@{/catalogo}" class="btn btn-outline-dark">
+        <a th:href="@{/catalogo}"
+           class="btn btn-outline-dark"
+           th:text="#{home.catalog}">
+
             Ver catálogo
+
         </a>
 
     </div>
@@ -210,26 +327,37 @@
 
                 <div class="card-body">
 
-                    <span class="premium-label">★ PREMIUM</span>
+                    <span class="premium-label">
+                        ★ PREMIUM
+                    </span>
 
                     <h5 class="mt-3"
                         th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
+
                         Vehículo
+
                     </h5>
 
                     <p class="text-secondary"
                        th:text="${vehiculo.anio}">
+
                         Año
+
                     </p>
 
                     <h5 class="gold"
                         th:text="${'₡' + #numbers.formatDecimal(vehiculo.precio, 1, 'COMMA', 0, 'POINT')}">
+
                         Precio
+
                     </h5>
 
                     <a th:href="@{/vehiculo/{id}(id=${vehiculo.id})}"
-                       class="btn btn-dark w-100 mt-3">
+                       class="btn btn-dark w-100 mt-3"
+                       th:text="#{home.vehicle.view}">
+
                         Ver vehículo
+
                     </a>
 
                 </div>
@@ -241,8 +369,11 @@
         <div class="col-12"
              th:if="${#lists.isEmpty(vehiculosPremium)}">
 
-            <p class="text-secondary">
+            <p class="text-secondary"
+               th:text="#{home.premium.empty}">
+
                 Próximamente tendremos vehículos Premium.
+
             </p>
 
         </div>
@@ -255,16 +386,24 @@
 
     <div class="container text-center" id="nosotros">
 
-        <p class="gold fw-bold">JSMCARCLUB</p>
+        <p class="gold fw-bold">
+            JSMCARCLUB
+        </p>
 
-        <h2 class="section-title">
+        <h2 class="section-title"
+            th:text="#{home.about.title}">
+
             Más que encontrar un vehículo
+
         </h2>
 
-        <p class="text-secondary col-lg-8 mx-auto mt-3">
+        <p class="text-secondary col-lg-8 mx-auto mt-3"
+           th:text="#{home.about.description}">
+
             Somos una plataforma de intermediación automotriz
             que conecta a personas interesadas en comprar y vender
             vehículos, facilitando la presentación de cada publicación.
+
         </p>
 
     </div>
@@ -275,14 +414,25 @@
 
     <div class="container text-center">
 
-        <h5 class="gold">JSMCARCLUB</h5>
+        <h5 class="gold">
+            JSMCARCLUB
+        </h5>
 
-        <p class="mb-1">
+        <p class="mb-1"
+           th:text="#{home.footer}">
+
             Encuentra tu próximo vehículo con nosotros.
+
         </p>
 
         <small class="text-secondary">
-            © 2026 JSMCarClub. Todos los derechos reservados.
+
+            © 2026 JSMCarClub.
+
+            <span th:text="#{app.copyright}">
+                Todos los derechos reservados.
+            </span>
+
         </small>
 
     </div>

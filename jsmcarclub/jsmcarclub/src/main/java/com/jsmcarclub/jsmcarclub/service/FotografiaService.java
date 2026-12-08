@@ -1,4 +1,3 @@
-
 package com.jsmcarclub.jsmcarclub.service;
 
 import com.jsmcarclub.jsmcarclub.domain.Fotografia;
@@ -15,31 +14,39 @@ import java.util.List;
 public class FotografiaService {
 
     private final FotografiaRepository fotografiaRepository;
+    private final MensajeService mensajeService;
 
     public FotografiaService(
-            FotografiaRepository fotografiaRepository) {
+            FotografiaRepository fotografiaRepository,
+            MensajeService mensajeService) {
 
         this.fotografiaRepository = fotografiaRepository;
+        this.mensajeService = mensajeService;
     }
 
     public List<Fotografia> listar() {
+
         return fotografiaRepository.findAll();
     }
 
     public List<Fotografia> listarPorVehiculo(Long vehiculoId) {
+
         return fotografiaRepository
                 .findByVehiculoIdOrderByOrdenAsc(vehiculoId);
     }
 
     public Fotografia guardar(Fotografia fotografia) {
+
         return fotografiaRepository.save(fotografia);
     }
 
     public void eliminar(Long id) {
+
         fotografiaRepository.deleteById(id);
     }
 
     public Fotografia buscarPorId(Long id) {
+
         return fotografiaRepository.findById(id).orElse(null);
     }
 
@@ -54,7 +61,8 @@ public class FotografiaService {
         if (vehiculo == null) {
 
             throw new IllegalArgumentException(
-                    "El vehículo seleccionado no existe.");
+                    mensajeService.obtener(
+                            "error.vehicleNotFound"));
         }
 
         url = url.trim();
@@ -63,7 +71,8 @@ public class FotografiaService {
         if (url.isEmpty() || url.length() > 500) {
 
             throw new IllegalArgumentException(
-                    "Ingrese una URL válida de hasta 500 caracteres.");
+                    mensajeService.obtener(
+                            "error.photoURLLength"));
         }
 
         try {
@@ -81,19 +90,22 @@ public class FotografiaService {
         } catch (IllegalArgumentException e) {
 
             throw new IllegalArgumentException(
-                    "La fotografía debe tener una URL HTTP o HTTPS válida.");
+                    mensajeService.obtener(
+                            "error.photoURL"));
         }
 
         if (descripcion.length() > 150) {
 
             throw new IllegalArgumentException(
-                    "La descripción no puede superar los 150 caracteres.");
+                    mensajeService.obtener(
+                            "error.photoDescription"));
         }
 
         if (orden == null || orden < 1) {
 
             throw new IllegalArgumentException(
-                    "El orden debe ser mayor o igual a 1.");
+                    mensajeService.obtener(
+                            "error.photoOrder"));
         }
 
         Fotografia fotografia;
@@ -111,7 +123,8 @@ public class FotografiaService {
                             .equals(vehiculo.getId())) {
 
                 throw new IllegalArgumentException(
-                        "La fotografía no pertenece a este vehículo.");
+                        mensajeService.obtener(
+                                "error.photoOwnership"));
             }
         }
 
@@ -123,13 +136,15 @@ public class FotografiaService {
                 if (existente.getUrl().equals(url)) {
 
                     throw new IllegalArgumentException(
-                            "Esta fotografía ya está registrada.");
+                            mensajeService.obtener(
+                                    "error.photoExists"));
                 }
 
                 if (existente.getOrden().equals(orden)) {
 
                     throw new IllegalArgumentException(
-                            "Ya existe una fotografía con ese orden.");
+                            mensajeService.obtener(
+                                    "error.photoOrderExists"));
                 }
             }
         }
@@ -143,7 +158,9 @@ public class FotografiaService {
     }
 
     @Transactional
-    public void eliminarValidada(Long id, Long vehiculoId) {
+    public void eliminarValidada(
+            Long id,
+            Long vehiculoId) {
 
         Fotografia fotografia = buscarPorId(id);
 
@@ -152,7 +169,8 @@ public class FotografiaService {
                         .equals(vehiculoId)) {
 
             throw new IllegalArgumentException(
-                    "La fotografía no pertenece a este vehículo.");
+                    mensajeService.obtener(
+                            "error.photoOwnership"));
         }
 
         fotografiaRepository.deleteById(id);
