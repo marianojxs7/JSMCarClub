@@ -3,11 +3,15 @@ package com.jsmcarclub.jsmcarclub.controller;
 
 import com.jsmcarclub.jsmcarclub.domain.Vehiculo;
 import com.jsmcarclub.jsmcarclub.domain.Fotografia;
+import com.jsmcarclub.jsmcarclub.domain.Usuario;
 import com.jsmcarclub.jsmcarclub.service.VehiculoService;
 import com.jsmcarclub.jsmcarclub.service.MarcaService;
 import com.jsmcarclub.jsmcarclub.service.TipoVehiculoService;
 import com.jsmcarclub.jsmcarclub.service.FotografiaService;
+import com.jsmcarclub.jsmcarclub.service.FavoritoService;
+import com.jsmcarclub.jsmcarclub.service.UsuarioService;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
@@ -24,17 +28,23 @@ public class HomeController {
     private final MarcaService marcaService;
     private final TipoVehiculoService tipoVehiculoService;
     private final FotografiaService fotografiaService;
+    private final FavoritoService favoritoService;
+    private final UsuarioService usuarioService;
 
     public HomeController(
             VehiculoService vehiculoService,
             MarcaService marcaService,
             TipoVehiculoService tipoVehiculoService,
-            FotografiaService fotografiaService) {
+            FotografiaService fotografiaService,
+            FavoritoService favoritoService,
+            UsuarioService usuarioService) {
 
         this.vehiculoService = vehiculoService;
         this.marcaService = marcaService;
         this.tipoVehiculoService = tipoVehiculoService;
         this.fotografiaService = fotografiaService;
+        this.favoritoService = favoritoService;
+        this.usuarioService = usuarioService;
     }
 
     @GetMapping("/")
@@ -124,7 +134,10 @@ public class HomeController {
     }
 
     @GetMapping("/vehiculo/{id}")
-    public String detalle(@PathVariable Long id, Model model) {
+    public String detalle(
+            @PathVariable Long id,
+            Model model,
+            Principal principal) {
 
         Vehiculo vehiculo = vehiculoService.buscarPorId(id);
 
@@ -136,6 +149,24 @@ public class HomeController {
         model.addAttribute("vehiculo", vehiculo);
         model.addAttribute("fotografias",
                 fotografiaService.listarPorVehiculo(id));
+
+        boolean esFavorito = false;
+
+        if (principal != null) {
+
+            Usuario usuario = usuarioService
+                    .buscarPorCorreo(principal.getName());
+
+            if (usuario != null &&
+                    Boolean.TRUE.equals(usuario.getActivo())) {
+
+                esFavorito = favoritoService.esFavorito(
+                        usuario.getId(),
+                        id);
+            }
+        }
+
+        model.addAttribute("esFavorito", esFavorito);
 
         return "catalogo/detalle";
     }

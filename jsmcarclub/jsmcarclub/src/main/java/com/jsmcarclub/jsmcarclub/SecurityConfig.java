@@ -63,6 +63,9 @@ public class SecurityConfig {
                 .requestMatchers("/perfil", "/perfil/**")
                 .authenticated()
 
+                .requestMatchers("/favoritos", "/favoritos/**")
+                .authenticated()
+
                 .requestMatchers("/admin/**")
                 .hasAnyRole("ADMINISTRADOR", "COLABORADOR")
 

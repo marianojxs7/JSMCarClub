@@ -2,8 +2,12 @@
 package com.jsmcarclub.jsmcarclub.service;
 
 import com.jsmcarclub.jsmcarclub.domain.Favorito;
+import com.jsmcarclub.jsmcarclub.domain.Usuario;
+import com.jsmcarclub.jsmcarclub.domain.Vehiculo;
 import com.jsmcarclub.jsmcarclub.repository.FavoritoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
@@ -23,6 +27,7 @@ public class FavoritoService {
         return favoritoRepository.save(favorito);
     }
 
+    @Transactional
     public void eliminar(Long usuarioId, Long vehiculoId) {
         favoritoRepository.deleteByUsuarioIdAndVehiculoId(
             usuarioId, vehiculoId
@@ -33,5 +38,38 @@ public class FavoritoService {
         return favoritoRepository
             .findByUsuarioIdAndVehiculoId(usuarioId, vehiculoId)
             .isPresent();
+    }
+
+    @Transactional
+    public Favorito agregarFavorito(
+            Usuario usuario,
+            Vehiculo vehiculo) {
+
+        if (usuario == null ||
+                !Boolean.TRUE.equals(usuario.getActivo())) {
+
+            throw new IllegalArgumentException(
+                    "El usuario no se encuentra disponible.");
+        }
+
+        if (vehiculo == null ||
+                !Boolean.TRUE.equals(vehiculo.getActivo())) {
+
+            throw new IllegalArgumentException(
+                    "El vehículo no se encuentra disponible.");
+        }
+
+        if (esFavorito(usuario.getId(), vehiculo.getId())) {
+
+            throw new IllegalArgumentException(
+                    "Este vehículo ya está en tus favoritos.");
+        }
+
+        Favorito favorito = new Favorito();
+
+        favorito.setUsuario(usuario);
+        favorito.setVehiculo(vehiculo);
+
+        return favoritoRepository.saveAndFlush(favorito);
     }
 }

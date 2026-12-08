@@ -115,6 +115,13 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="nav-link"
+                       th:href="@{/favoritos}">
+                        Mis favoritos
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link active"
                        th:href="@{/perfil}">
                         Mi perfil
@@ -265,6 +272,17 @@
                     </button>
 
                 </form>
+
+                <hr class="my-4">
+
+                <a th:href="@{/favoritos}"
+                   class="btn btn-outline-dark w-100 py-2">
+
+                    <i class="bi bi-heart me-1"></i>
+
+                    Mis vehículos favoritos
+
+                </a>
 
                 <div class="text-center mt-4">
 

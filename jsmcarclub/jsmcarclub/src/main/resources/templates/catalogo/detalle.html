@@ -115,7 +115,8 @@
 
         <div class="collapse navbar-collapse" id="menu">
 
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/}">Inicio</a>
                 </li>
@@ -123,6 +124,48 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/catalogo}">Vehículos</a>
                 </li>
+
+                <li class="nav-item"
+                    th:if="${usuarioAutenticado}">
+
+                    <a class="nav-link" th:href="@{/favoritos}">
+                        Mis favoritos
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-3"
+                    th:if="${usuarioAutenticado}">
+
+                    <a class="btn btn-gold" th:href="@{/perfil}">
+                        Mi perfil
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0"
+                    th:if="${usuarioAutenticado}">
+
+                    <form th:action="@{/logout}" method="post">
+
+                        <button type="submit"
+                                class="btn btn-outline-light">
+                            Cerrar sesión
+                        </button>
+
+                    </form>
+
+                </li>
+
+                <li class="nav-item ms-lg-3"
+                    th:unless="${usuarioAutenticado}">
+
+                    <a class="btn btn-gold" th:href="@{/login}">
+                        Iniciar sesión
+                    </a>
+
+                </li>
+
             </ul>
 
         </div>
@@ -136,6 +179,16 @@
            class="text-decoration-none text-secondary">
             ← Volver al catálogo
         </a>
+    </div>
+
+    <div th:if="${exito}"
+         th:text="${exito}"
+         class="alert alert-success">
+    </div>
+
+    <div th:if="${error}"
+         th:text="${error}"
+         class="alert alert-danger">
     </div>
 
     <div class="row g-4">
@@ -292,6 +345,66 @@
                         00000000
                     </strong>
                 </p>
+
+                <!-- FAVORITOS -->
+
+                <div class="mt-4"
+                     th:if="${usuarioAutenticado}">
+
+                    <form th:unless="${esFavorito}"
+                          th:action="@{/favoritos/agregar/{id}(id=${vehiculo.id})}"
+                          method="post">
+
+                        <button type="submit"
+                                class="btn btn-outline-dark w-100">
+
+                            ♡ Guardar en favoritos
+
+                        </button>
+
+                    </form>
+
+                    <form th:if="${esFavorito}"
+                          th:action="@{/favoritos/eliminar/{id}(id=${vehiculo.id})}"
+                          method="post">
+
+                        <input type="hidden"
+                               name="origen"
+                               value="detalle">
+
+                        <button type="submit"
+                                class="btn btn-outline-danger w-100">
+
+                            ♥ Quitar de favoritos
+
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+
+                        <a th:href="@{/favoritos}"
+                           class="text-secondary small">
+
+                            Ver mis favoritos
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-4"
+                     th:unless="${usuarioAutenticado}">
+
+                    <a th:href="@{/login}"
+                       class="btn btn-outline-dark w-100">
+
+                        ♡ Inicia sesión para guardar favoritos
+
+                    </a>
+
+                </div>
 
             </div>
 
