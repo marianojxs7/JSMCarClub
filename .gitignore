@@ -1,0 +1,24 @@
+### Respaldos privados ###
+JSMCarClub_Avance3.sql
+
+### Configuraciones privadas ###
+.env
+.env.*
+!.env.example
+application-local.properties
+application-secret.properties
+
+### Credenciales privadas ###
+serviceAccountKey.json
+firebase-adminsdk-*.json
+*.pem
+*.key
+
+### Archivos temporales ###
+*.log
+*.tmp
+*.bak
+
+### Archivos del sistema ###
+.DS_Store
+Thumbs.db

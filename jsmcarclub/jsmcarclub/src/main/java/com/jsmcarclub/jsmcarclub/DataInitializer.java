@@ -1,4 +1,3 @@
-
 package com.jsmcarclub.jsmcarclub;
 
 import com.jsmcarclub.jsmcarclub.domain.Rol;
@@ -14,6 +13,8 @@ import com.jsmcarclub.jsmcarclub.repository.TipoVehiculoRepository;
 import com.jsmcarclub.jsmcarclub.repository.CombustibleRepository;
 import com.jsmcarclub.jsmcarclub.repository.TransmisionRepository;
 import com.jsmcarclub.jsmcarclub.repository.UsuarioRepository;
+
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
@@ -31,7 +32,7 @@ public class DataInitializer implements CommandLineRunner {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("${jsm.admin.password}")
+    @Value("${jsm.admin.password:}")
     private String adminPassword;
 
     public DataInitializer(
@@ -55,34 +56,45 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
-        crearRol("ADMINISTRADOR", "Administración completa del sistema");
-        crearRol("COLABORADOR", "Gestión de vehículos y publicaciones");
-        crearRol("CLIENTE", "Usuario registrado de la plataforma");
+        crearRol("ADMINISTRADOR",
+                "Administración completa del sistema");
 
-        crearMarca("Toyota");
-        crearMarca("Honda");
-        crearMarca("Hyundai");
-        crearMarca("Nissan");
-        crearMarca("BMW");
-        crearMarca("Mercedes-Benz");
-        crearMarca("Audi");
-        crearMarca("Ford");
-        crearMarca("Kia");
-        crearMarca("Suzuki");
-        crearMarca("Mazda");
-        crearMarca("Volkswagen");
-        crearMarca("Chevrolet");
-        crearMarca("Mitsubishi");
-        crearMarca("Subaru");
+        crearRol("COLABORADOR",
+                "Gestión de vehículos y publicaciones");
 
-        crearTipo("Sedán");
-        crearTipo("SUV");
-        crearTipo("Pickup");
-        crearTipo("Hatchback");
-        crearTipo("Coupé");
-        crearTipo("Convertible");
-        crearTipo("Camioneta");
-        crearTipo("Deportivo");
+        crearRol("CLIENTE",
+                "Usuario registrado de la plataforma");
+
+        if (marcaRepository.count() == 0) {
+
+            crearMarca("Toyota");
+            crearMarca("Honda");
+            crearMarca("Hyundai");
+            crearMarca("Nissan");
+            crearMarca("BMW");
+            crearMarca("Mercedes-Benz");
+            crearMarca("Audi");
+            crearMarca("Ford");
+            crearMarca("Kia");
+            crearMarca("Suzuki");
+            crearMarca("Mazda");
+            crearMarca("Volkswagen");
+            crearMarca("Chevrolet");
+            crearMarca("Mitsubishi");
+            crearMarca("Subaru");
+        }
+
+        if (tipoVehiculoRepository.count() == 0) {
+
+            crearTipo("Sedán");
+            crearTipo("SUV");
+            crearTipo("Pickup");
+            crearTipo("Hatchback");
+            crearTipo("Coupé");
+            crearTipo("Convertible");
+            crearTipo("Camioneta");
+            crearTipo("Deportivo");
+        }
 
         crearCombustible("Gasolina");
         crearCombustible("Diésel");
@@ -94,57 +106,67 @@ public class DataInitializer implements CommandLineRunner {
         crearTransmision("CVT");
 
         crearAdministrador();
-        usuarioRepository.findByCorreo("admin@jsmcarclub.com")
-    .ifPresent(admin -> {
-        System.out.println("========== PRUEBA DE CONTRASEÑA ==========");
-        System.out.println(
-            "Contraseña correcta: "
-            + passwordEncoder.matches(
-                "admin123admin",
-                admin.getContrasena()
-            )
-        );
-        System.out.println("==========================================");
-    });
     }
 
-    private void crearRol(String nombre, String descripcion) {
+    private void crearRol(
+            String nombre,
+            String descripcion) {
+
         if (rolRepository.findByNombre(nombre).isEmpty()) {
+
             Rol rol = new Rol();
+
             rol.setNombre(nombre);
             rol.setDescripcion(descripcion);
+
             rolRepository.save(rol);
         }
     }
 
     private void crearMarca(String nombre) {
+
         if (!marcaRepository.existsByNombre(nombre)) {
+
             Marca marca = new Marca();
+
             marca.setNombre(nombre);
+
             marcaRepository.save(marca);
         }
     }
 
     private void crearTipo(String nombre) {
+
         if (!tipoVehiculoRepository.existsByNombre(nombre)) {
+
             TipoVehiculo tipo = new TipoVehiculo();
+
             tipo.setNombre(nombre);
+
             tipoVehiculoRepository.save(tipo);
         }
     }
 
     private void crearCombustible(String nombre) {
+
         if (!combustibleRepository.existsByNombre(nombre)) {
+
             Combustible combustible = new Combustible();
+
             combustible.setNombre(nombre);
+
             combustibleRepository.save(combustible);
         }
     }
 
     private void crearTransmision(String nombre) {
+
         if (!transmisionRepository.existsByNombre(nombre)) {
+
             Transmision transmision = new Transmision();
+
             transmision.setNombre(nombre);
+
             transmisionRepository.save(transmision);
         }
     }
@@ -153,27 +175,41 @@ public class DataInitializer implements CommandLineRunner {
 
         String correo = "admin@jsmcarclub.com";
 
-        if (usuarioRepository.findByCorreo(correo).isEmpty()) {
+        if (usuarioRepository.findByCorreo(correo).isPresent()) {
 
-            Rol rolAdmin = rolRepository.findByNombre("ADMINISTRADOR")
-                    .orElseThrow(() -> new IllegalStateException(
-                            "No se encontró el rol ADMINISTRADOR"));
-
-            Usuario admin = new Usuario();
-
-            admin.setNombre("admin");
-            admin.setCorreo(correo);
-            admin.setContrasena(passwordEncoder.encode(adminPassword));
-            admin.setTelefono("00000000");
-            admin.setActivo(true);
-            admin.setRol(rolAdmin);
-
-            usuarioRepository.save(admin);
-
-            System.out.println("======================================");
-            System.out.println("ADMINISTRADOR JSMCARCLUB CREADO");
-            System.out.println("Correo: " + correo);
-            System.out.println("======================================");
+            return;
         }
+
+        if (adminPassword == null
+                || adminPassword.isBlank()
+                || adminPassword.length() < 8
+                || adminPassword.getBytes(
+                        StandardCharsets.UTF_8).length > 72) {
+
+            throw new IllegalStateException(
+                    "Configure la variable JSM_ADMIN_PASSWORD "
+                    + "con una contraseña válida para crear "
+                    + "el administrador inicial.");
+        }
+
+        Rol rolAdmin = rolRepository
+                .findByNombre("ADMINISTRADOR")
+                .orElseThrow(() -> new IllegalStateException(
+                        "No se encontró el rol ADMINISTRADOR"));
+
+        Usuario admin = new Usuario();
+
+        admin.setNombre("admin");
+        admin.setCorreo(correo);
+        admin.setContrasena(
+                passwordEncoder.encode(adminPassword));
+        admin.setTelefono("00000000");
+        admin.setActivo(true);
+        admin.setRol(rolAdmin);
+
+        usuarioRepository.save(admin);
+
+        System.out.println(
+                "Administrador inicial JSMCarClub creado.");
     }
 }

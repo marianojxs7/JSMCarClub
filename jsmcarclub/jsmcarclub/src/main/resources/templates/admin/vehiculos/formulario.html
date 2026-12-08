@@ -4,8 +4,10 @@
       th:lang="${#locale.language}">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
     <title th:text="#{vehicle.formTitle} + ' | JSMCarClub'">
         Formulario de vehículo | JSMCarClub
@@ -18,6 +20,7 @@
           rel="stylesheet">
 
     <style>
+
         body {
             background: #f4f4f4;
             font-family: Arial, sans-serif;
@@ -65,8 +68,8 @@
             .content {
                 padding: 18px;
             }
-
         }
+
     </style>
 
 </head>
@@ -76,8 +79,6 @@
 <div class="container-fluid">
 
     <div class="row">
-
-        <!-- MENU LATERAL -->
 
         <aside th:replace="~{fragments/admin-menu :: menu(${vehiculo.id == null ? 'nuevoVehiculo' : 'vehiculos'})}">
         </aside>
@@ -102,13 +103,20 @@
 
             </div>
 
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger"
+                 role="alert">
+            </div>
+
             <div class="card shadow-sm p-4">
 
                 <form th:action="@{/admin/vehiculos/guardar}"
                       method="post"
                       th:object="${vehiculo}">
 
-                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden"
+                           th:field="*{id}">
 
                     <h5 class="mb-3"
                         th:text="#{detail.information}">
@@ -125,14 +133,13 @@
 
                             <label for="placa"
                                    th:text="#{vehicle.plate}">
-
                                 Placa
-
                             </label>
 
                             <input type="text"
                                    class="form-control"
                                    th:field="*{placa}"
+                                   maxlength="20"
                                    required>
 
                         </div>
@@ -143,9 +150,7 @@
 
                             <label for="marcaId"
                                    th:text="#{vehicle.brand}">
-
                                 Marca
-
                             </label>
 
                             <select name="marcaId"
@@ -155,9 +160,7 @@
 
                                 <option value=""
                                         th:text="#{vehicle.selectBrand}">
-
                                     Seleccione una marca
-
                                 </option>
 
                                 <option th:each="marca : ${marcas}"
@@ -176,14 +179,13 @@
 
                             <label for="modelo"
                                    th:text="#{vehicle.model}">
-
                                 Modelo
-
                             </label>
 
                             <input type="text"
                                    class="form-control"
                                    th:field="*{modelo}"
+                                   maxlength="100"
                                    required>
 
                         </div>
@@ -194,9 +196,7 @@
 
                             <label for="anio"
                                    th:text="#{vehicle.year}">
-
                                 Año
-
                             </label>
 
                             <input type="number"
@@ -213,9 +213,7 @@
 
                             <label for="tipoVehiculoId"
                                    th:text="#{vehicle.type}">
-
                                 Tipo de vehículo
-
                             </label>
 
                             <select name="tipoVehiculoId"
@@ -225,9 +223,7 @@
 
                                 <option value=""
                                         th:text="#{vehicle.selectType}">
-
                                     Seleccione un tipo
-
                                 </option>
 
                                 <option th:each="tipo : ${tipos}"
@@ -246,9 +242,7 @@
 
                             <label for="kilometraje"
                                    th:text="#{vehicle.mileage}">
-
                                 Kilometraje
-
                             </label>
 
                             <input type="number"
@@ -265,9 +259,7 @@
 
                             <label for="precio"
                                    th:text="#{vehicle.price} + ' (₡)'">
-
-                                Precio (₡)
-
+                                Precio
                             </label>
 
                             <input type="number"
@@ -285,9 +277,7 @@
 
                             <label for="combustibleId"
                                    th:text="#{vehicle.fuel}">
-
                                 Combustible
-
                             </label>
 
                             <select name="combustibleId"
@@ -297,9 +287,7 @@
 
                                 <option value=""
                                         th:text="#{vehicle.selectFuel}">
-
                                     Seleccione combustible
-
                                 </option>
 
                                 <option th:each="combustible : ${combustibles}"
@@ -318,9 +306,7 @@
 
                             <label for="transmisionId"
                                    th:text="#{vehicle.transmission}">
-
                                 Transmisión
-
                             </label>
 
                             <select name="transmisionId"
@@ -330,9 +316,7 @@
 
                                 <option value=""
                                         th:text="#{vehicle.selectTransmission}">
-
                                     Seleccione transmisión
-
                                 </option>
 
                                 <option th:each="transmision : ${transmisiones}"
@@ -351,13 +335,12 @@
 
                             <label for="descripcion"
                                    th:text="#{vehicle.description}">
-
                                 Descripción
-
                             </label>
 
                             <textarea class="form-control"
                                       th:field="*{descripcion}"
+                                      maxlength="1000"
                                       rows="4">
                             </textarea>
 
@@ -366,8 +349,6 @@
                     </div>
 
                     <hr class="my-4">
-
-                    <!-- INFORMACION DEL PROPIETARIO -->
 
                     <h5 class="mb-3"
                         th:text="#{vehicle.ownerInformation}">
@@ -382,14 +363,13 @@
 
                             <label for="nombrePropietario"
                                    th:text="#{vehicle.ownerName}">
-
                                 Nombre del propietario
-
                             </label>
 
                             <input type="text"
                                    class="form-control"
                                    th:field="*{nombrePropietario}"
+                                   maxlength="100"
                                    required>
 
                         </div>
@@ -398,44 +378,41 @@
 
                             <label for="telefonoPropietario"
                                    th:text="#{vehicle.ownerPhone}">
-
                                 Teléfono del propietario
-
                             </label>
 
                             <input type="tel"
                                    class="form-control"
                                    th:field="*{telefonoPropietario}"
+                                   maxlength="20"
                                    required>
 
                         </div>
+
+                        <!-- USUARIO RESPONSABLE -->
 
                         <div class="col-md-6">
 
-                            <label for="usuarioId"
-                                   th:text="#{vehicle.registeredById}">
-
-                                ID del colaborador que registra
-
+                            <label for="registradoPor"
+                                   th:text="#{vehicle.registeredBy}">
+                                Registrado por
                             </label>
 
-                            <input type="number"
+                            <input type="text"
+                                   id="registradoPor"
                                    class="form-control"
-                                   name="usuarioId"
-                                   id="usuarioId"
-                                   min="1"
-                                   th:placeholder="#{vehicle.registeredByPlaceholder}"
-                                   required>
+                                   th:value="${vehiculo.registradoPor != null ? vehiculo.registradoPor.nombre : ''}"
+                                   readonly>
 
                         </div>
+
+                        <!-- ESTADO -->
 
                         <div class="col-md-6">
 
                             <label for="estado"
                                    th:text="#{vehicle.publicationStatus}">
-
                                 Estado de publicación
-
                             </label>
 
                             <select th:field="*{estado}"
@@ -443,23 +420,17 @@
 
                                 <option value="DISPONIBLE"
                                         th:text="#{status.available}">
-
                                     Disponible
-
                                 </option>
 
                                 <option value="RESERVADO"
                                         th:text="#{status.reserved}">
-
                                     Reservado
-
                                 </option>
 
                                 <option value="VENDIDO"
                                         th:text="#{status.sold}">
-
                                     Vendido
-
                                 </option>
 
                             </select>

@@ -1,6 +1,8 @@
 package com.jsmcarclub.jsmcarclub.controller;
 
+import com.jsmcarclub.jsmcarclub.domain.Usuario;
 import com.jsmcarclub.jsmcarclub.domain.Vehiculo;
+
 import com.jsmcarclub.jsmcarclub.service.VehiculoService;
 import com.jsmcarclub.jsmcarclub.service.MarcaService;
 import com.jsmcarclub.jsmcarclub.service.TipoVehiculoService;
@@ -9,9 +11,13 @@ import com.jsmcarclub.jsmcarclub.service.TransmisionService;
 import com.jsmcarclub.jsmcarclub.service.UsuarioService;
 import com.jsmcarclub.jsmcarclub.service.MensajeService;
 
+import java.security.Principal;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -44,19 +50,45 @@ public class VehiculoController {
         this.mensajeService = mensajeService;
     }
 
+    @InitBinder("vehiculo")
+    public void configurarBinder(WebDataBinder binder) {
+
+        binder.setAllowedFields(
+                "id",
+                "placa",
+                "modelo",
+                "anio",
+                "kilometraje",
+                "precio",
+                "descripcion",
+                "estado",
+                "nombrePropietario",
+                "telefonoPropietario");
+    }
+
     @GetMapping
     public String listar(Model model) {
 
-        model.addAttribute("vehiculos",
+        model.addAttribute(
+                "vehiculos",
                 vehiculoService.listar());
 
         return "admin/vehiculos/listado";
     }
 
     @GetMapping("/nuevo")
-    public String nuevo(Model model) {
+    public String nuevo(
+            Model model,
+            Principal principal) {
 
-        model.addAttribute("vehiculo", new Vehiculo());
+        Vehiculo vehiculo = new Vehiculo();
+
+        Usuario usuario = usuarioService
+                .buscarPorCorreo(principal.getName());
+
+        vehiculo.setRegistradoPor(usuario);
+
+        model.addAttribute("vehiculo", vehiculo);
 
         cargarCatalogos(model);
 
@@ -65,66 +97,101 @@ public class VehiculoController {
 
     @PostMapping("/guardar")
     public String guardar(
-            @ModelAttribute Vehiculo vehiculo,
+            @ModelAttribute("vehiculo") Vehiculo vehiculo,
             @RequestParam Long marcaId,
             @RequestParam Long tipoVehiculoId,
             @RequestParam Long combustibleId,
             @RequestParam Long transmisionId,
-            @RequestParam Long usuarioId,
+            Principal principal,
+            Model model,
             RedirectAttributes redirectAttributes) {
+
+        try {
+
+            vehiculo.setMarca(
+                    marcaService.buscarPorId(marcaId));
+
+            vehiculo.setTipoVehiculo(
+                    tipoVehiculoService
+                            .buscarPorId(tipoVehiculoId));
+
+            vehiculo.setCombustible(
+                    combustibleService
+                            .buscarPorId(combustibleId));
+
+            vehiculo.setTransmision(
+                    transmisionService
+                            .buscarPorId(transmisionId));
+
+            Usuario usuario = usuarioService
+                    .buscarPorCorreo(principal.getName());
+
+            vehiculo.setRegistradoPor(usuario);
+
+            vehiculoService.guardarValidado(vehiculo);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    mensajeService.obtener(
+                            "success.vehicleSaved"));
+
+            return "redirect:/admin/vehiculos";
+
+        } catch (IllegalArgumentException e) {
+
+            model.addAttribute(
+                    "error",
+                    e.getMessage());
+
+        } catch (DataIntegrityViolationException e) {
+
+            model.addAttribute(
+                    "error",
+                    mensajeService.obtener(
+                            "error.vehicleSave"));
+        }
 
         if (vehiculo.getId() != null) {
 
-            Vehiculo existente =
-                    vehiculoService.buscarPorId(vehiculo.getId());
+            Vehiculo existente = vehiculoService
+                    .buscarPorId(vehiculo.getId());
 
             if (existente == null) {
 
                 redirectAttributes.addFlashAttribute(
                         "error",
-                        mensajeService.obtener("error.vehicleNotFound"));
+                        mensajeService.obtener(
+                                "error.vehicleNotFound"));
 
                 return "redirect:/admin/vehiculos";
             }
 
-            vehiculo.setPremium(existente.getPremium());
-            vehiculo.setActivo(existente.getActivo());
-            vehiculo.setFechaPublicacion(
-                    existente.getFechaPublicacion());
+            vehiculo.setRegistradoPor(
+                    existente.getRegistradoPor());
         }
 
-        vehiculo.setMarca(
-                marcaService.buscarPorId(marcaId));
+        model.addAttribute("vehiculo", vehiculo);
 
-        vehiculo.setTipoVehiculo(
-                tipoVehiculoService.buscarPorId(tipoVehiculoId));
+        cargarCatalogos(model);
 
-        vehiculo.setCombustible(
-                combustibleService.buscarPorId(combustibleId));
-
-        vehiculo.setTransmision(
-                transmisionService.buscarPorId(transmisionId));
-
-        vehiculo.setRegistradoPor(
-                usuarioService.buscarPorId(usuarioId));
-
-        vehiculoService.guardar(vehiculo);
-
-        redirectAttributes.addFlashAttribute(
-                "mensaje",
-                mensajeService.obtener("success.vehicleSaved"));
-
-        return "redirect:/admin/vehiculos";
+        return "admin/vehiculos/formulario";
     }
 
     @GetMapping("/editar/{id}")
     public String editar(
             @PathVariable Long id,
-            Model model) {
+            Model model,
+            RedirectAttributes redirectAttributes) {
 
-        Vehiculo vehiculo = vehiculoService.buscarPorId(id);
+        Vehiculo vehiculo =
+                vehiculoService.buscarPorId(id);
 
         if (vehiculo == null) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    mensajeService.obtener(
+                            "error.vehicleNotFound"));
 
             return "redirect:/admin/vehiculos";
         }
@@ -141,27 +208,51 @@ public class VehiculoController {
             @PathVariable Long id,
             RedirectAttributes redirectAttributes) {
 
-        vehiculoService.eliminar(id);
+        try {
 
-        redirectAttributes.addFlashAttribute(
-                "mensaje",
-                mensajeService.obtener("success.vehicleDeleted"));
+            boolean eliminado =
+                    vehiculoService.eliminarValidado(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje",
+                    mensajeService.obtener(
+                        eliminado
+                            ? "success.vehicleDeleted"
+                            : "success.vehicleDeactivated"));
+
+        } catch (IllegalArgumentException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    e.getMessage());
+
+        } catch (DataIntegrityViolationException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    mensajeService.obtener(
+                            "error.vehicleDelete"));
+        }
 
         return "redirect:/admin/vehiculos";
     }
 
     private void cargarCatalogos(Model model) {
 
-        model.addAttribute("marcas",
+        model.addAttribute(
+                "marcas",
                 marcaService.listar());
 
-        model.addAttribute("tipos",
+        model.addAttribute(
+                "tipos",
                 tipoVehiculoService.listar());
 
-        model.addAttribute("combustibles",
+        model.addAttribute(
+                "combustibles",
                 combustibleService.listar());
 
-        model.addAttribute("transmisiones",
+        model.addAttribute(
+                "transmisiones",
                 transmisionService.listar());
     }
 }
