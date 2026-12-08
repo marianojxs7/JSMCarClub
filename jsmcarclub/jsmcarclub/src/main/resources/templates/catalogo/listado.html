@@ -4,6 +4,7 @@
       th:lang="${#locale.language}">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -14,7 +15,11 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
 
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
     <style>
+
         body {
             background: #f5f5f5;
             font-family: Arial, sans-serif;
@@ -68,7 +73,8 @@
         }
 
         .premium-label {
-            background: linear-gradient(135deg, #f5df8b, #c5a028);
+            background: linear-gradient(
+                135deg, #f5df8b, #c5a028);
             color: #171717;
             padding: 6px 12px;
             font-weight: bold;
@@ -94,6 +100,14 @@
             color: #b18b19;
         }
 
+        .comparison-panel {
+            background: #ffffff;
+            border-radius: 12px;
+            border-left: 5px solid #d4af37;
+            padding: 20px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.06);
+        }
+
         footer {
             background: #101010;
             color: white;
@@ -114,7 +128,9 @@
             border-color: #d4af37;
             color: #111;
         }
+
     </style>
+
 </head>
 
 <body>
@@ -193,7 +209,8 @@
                 <li class="nav-item ms-lg-2 mt-2 mt-lg-0"
                     th:if="${usuarioAutenticado}">
 
-                    <form th:action="@{/logout}" method="post">
+                    <form th:action="@{/logout}"
+                          method="post">
 
                         <button type="submit"
                                 class="btn btn-outline-light"
@@ -258,7 +275,7 @@
 
     <form th:action="@{/catalogo}"
           method="get"
-          class="filter-box mb-5">
+          class="filter-box mb-4">
 
         <h5 class="fw-bold mb-3"
             th:text="#{catalog.searchTitle}">
@@ -526,6 +543,94 @@
 
     </form>
 
+    <!-- PANEL DEL COMPARADOR -->
+
+    <div id="comparadorPanel"
+         class="comparison-panel mb-4"
+         data-compare-page="false"
+         th:attr="data-compare-url=@{/comparador},
+                  data-catalog-url=@{/catalogo},
+                  data-add=#{compare.add},
+                  data-remove=#{compare.remove},
+                  data-minimum=#{compare.minimum},
+                  data-maximum=#{compare.maximum},
+                  data-storage-error=#{compare.storageError}">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h5 class="fw-bold mb-2">
+
+                    <i class="bi bi-arrow-left-right gold"></i>
+
+                    <span th:text="#{compare.title}">
+
+                        Comparador de vehículos
+
+                    </span>
+
+                </h5>
+
+                <p class="text-secondary small mb-2"
+                   th:text="#{compare.subtitle}">
+
+                    Compara las características de tus vehículos favoritos.
+
+                </p>
+
+                <span class="text-secondary"
+                      th:text="#{compare.selected}">
+
+                    Vehículos seleccionados
+
+                </span>
+
+                <span id="cantidadComparador"
+                      class="badge text-bg-dark ms-2"
+                      aria-live="polite">
+
+                    0/3
+
+                </span>
+
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button type="button"
+                        id="botonComparar"
+                        class="btn btn-gold"
+                        th:text="#{compare.button}"
+                        disabled>
+
+                    Comparar vehículos
+
+                </button>
+
+                <button type="button"
+                        id="limpiarComparador"
+                        class="btn btn-outline-secondary"
+                        th:text="#{compare.clear}"
+                        disabled>
+
+                    Limpiar selección
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="mensajeComparador"
+             class="alert alert-warning mt-3 mb-0 d-none"
+             role="alert"
+             aria-live="polite">
+        </div>
+
+    </div>
+
     <!-- RESULTADOS -->
 
     <div class="d-flex justify-content-between
@@ -573,7 +678,8 @@
                          th:alt="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
 
                     <div class="vehicle-image d-flex
-                                align-items-center justify-content-center"
+                                align-items-center
+                                justify-content-center"
                          th:unless="${portadas.containsKey(vehiculo.id)}">
 
                         <span class="text-secondary"
@@ -650,6 +756,8 @@
 
                     </p>
 
+                    <!-- VER DETALLES -->
+
                     <a th:href="@{/vehiculo/{id}(id=${vehiculo.id})}"
                        class="btn btn-dark w-100"
                        th:text="#{action.details}">
@@ -658,11 +766,26 @@
 
                     </a>
 
+                    <!-- AGREGAR AL COMPARADOR -->
+
+                    <button type="button"
+                            class="btn btn-outline-dark w-100 mt-2"
+                            th:attr="data-compare-id=${vehiculo.id}"
+                            th:text="#{compare.add}"
+                            aria-pressed="false"
+                            disabled>
+
+                        Agregar a comparación
+
+                    </button>
+
                 </div>
 
             </div>
 
         </div>
+
+        <!-- SIN RESULTADOS -->
 
         <div class="col-12"
              th:if="${#lists.isEmpty(vehiculos)}">
@@ -718,7 +841,9 @@
             © 2026 JSMCarClub.
 
             <span th:text="#{app.copyright}">
+
                 Todos los derechos reservados.
+
             </span>
 
         </small>
@@ -726,6 +851,8 @@
     </div>
 
 </footer>
+
+<script th:src="@{/js/comparador.js}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
 </script>
