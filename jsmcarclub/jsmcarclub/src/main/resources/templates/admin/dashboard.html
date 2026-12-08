@@ -143,6 +143,11 @@
                 Registrar vehículo
             </a>
 
+            <a th:href="@{/admin/marcas}">
+                <i class="bi bi-tags me-2"></i>
+                Marcas
+            </a>
+
             <a th:href="@{/admin/transacciones}">
                 <i class="bi bi-credit-card me-2"></i>
                 Transacciones
@@ -175,6 +180,7 @@
                         align-items-center flex-wrap gap-3 mb-4">
 
                 <div>
+
                     <p class="gold fw-bold mb-1">
                         PANEL ADMINISTRATIVO
                     </p>
@@ -186,12 +192,15 @@
                     <p class="text-secondary mb-0">
                         Bienvenido al centro de administración de JSMCarClub.
                     </p>
+
                 </div>
 
                 <a th:href="@{/admin/vehiculos/nuevo}"
                    class="btn btn-gold">
+
                     <i class="bi bi-plus-lg me-1"></i>
                     Nuevo vehículo
+
                 </a>
 
             </div>
@@ -202,6 +211,7 @@
 
                 <div class="col-sm-6 col-xl">
                     <div class="stat-card">
+
                         <i class="bi bi-car-front stat-icon"></i>
 
                         <div class="stat-number"
@@ -212,11 +222,13 @@
                         <span class="text-secondary">
                             Total vehículos
                         </span>
+
                     </div>
                 </div>
 
                 <div class="col-sm-6 col-xl">
                     <div class="stat-card">
+
                         <i class="bi bi-check-circle stat-icon"></i>
 
                         <div class="stat-number"
@@ -227,11 +239,13 @@
                         <span class="text-secondary">
                             Publicaciones activas
                         </span>
+
                     </div>
                 </div>
 
                 <div class="col-sm-6 col-xl">
                     <div class="stat-card">
+
                         <i class="bi bi-star-fill stat-icon"></i>
 
                         <div class="stat-number"
@@ -242,11 +256,13 @@
                         <span class="text-secondary">
                             Vehículos Premium
                         </span>
+
                     </div>
                 </div>
 
                 <div class="col-sm-6 col-xl">
                     <div class="stat-card">
+
                         <i class="bi bi-people stat-icon"></i>
 
                         <div class="stat-number"
@@ -257,11 +273,13 @@
                         <span class="text-secondary">
                             Usuarios registrados
                         </span>
+
                     </div>
                 </div>
 
                 <div class="col-sm-6 col-xl">
                     <div class="stat-card">
+
                         <i class="bi bi-credit-card stat-icon"></i>
 
                         <div class="stat-number"
@@ -272,6 +290,7 @@
                         <span class="text-secondary">
                             Transacciones
                         </span>
+
                     </div>
                 </div>
 
@@ -285,6 +304,7 @@
                             align-items-center flex-wrap gap-2 mb-4">
 
                     <div>
+
                         <h5 class="fw-bold mb-1">
                             Publicaciones recientes
                         </h5>
@@ -292,6 +312,7 @@
                         <small class="text-secondary">
                             Últimos vehículos registrados en la plataforma.
                         </small>
+
                     </div>
 
                     <a th:href="@{/admin/vehiculos}"
@@ -306,6 +327,7 @@
                     <table class="table align-middle">
 
                         <thead>
+
                             <tr>
                                 <th>VEHÍCULO</th>
                                 <th>AÑO</th>
@@ -313,6 +335,7 @@
                                 <th>ESTADO</th>
                                 <th>PUBLICACIÓN</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -320,10 +343,12 @@
                             <tr th:each="vehiculo : ${ultimosVehiculos}">
 
                                 <td>
+
                                     <strong
                                         th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
                                         Vehículo
                                     </strong>
+
                                 </td>
 
                                 <td th:text="${vehiculo.anio}">
@@ -335,6 +360,7 @@
                                 </td>
 
                                 <td>
+
                                     <span th:if="${vehiculo.activo}"
                                           class="badge text-bg-success">
                                         Activo
@@ -344,9 +370,11 @@
                                           class="badge text-bg-secondary">
                                         Inactivo
                                     </span>
+
                                 </td>
 
                                 <td>
+
                                     <span th:if="${vehiculo.premium}"
                                           class="badge text-bg-warning">
                                         ★ Premium
@@ -356,15 +384,20 @@
                                           class="badge text-bg-light">
                                         Estándar
                                     </span>
+
                                 </td>
 
                             </tr>
 
                             <tr th:if="${#lists.isEmpty(ultimosVehiculos)}">
+
                                 <td colspan="5"
                                     class="text-center text-secondary py-5">
+
                                     Todavía no hay vehículos registrados.
+
                                 </td>
+
                             </tr>
 
                         </tbody>

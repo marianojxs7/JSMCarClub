@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Formulario de marca | JSMCarClub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f4f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #151515;
+            min-height: 100vh;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ddd;
+            text-decoration: none;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 6px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #333;
+            color: #d4af37;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .btn-gold {
+            background: #d4af37;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .btn-gold:hover {
+            background: #b99525;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <aside class="col-md-2 sidebar">
+
+            <div class="brand mb-4">JSMCarClub</div>
+
+            <a th:href="@{/admin/dashboard}">
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/vehiculos}">
+                Vehículos
+            </a>
+
+            <a th:href="@{/admin/marcas}" class="active">
+                Marcas
+            </a>
+
+            <a th:href="@{/}">
+                Ver sitio web
+            </a>
+
+        </aside>
+
+        <main class="col-md-10 content">
+
+            <div class="mb-4">
+
+                <h2 class="fw-bold"
+                    th:text="${marca.id == null ? 'Registrar marca' : 'Editar marca'}">
+
+                    Registrar marca
+
+                </h2>
+
+                <p class="text-secondary">
+
+                    Completa la información de la marca.
+
+                </p>
+
+            </div>
+
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger">
+            </div>
+
+            <div class="card shadow-sm p-4">
+
+                <form th:action="@{/admin/marcas/guardar}"
+                      method="post"
+                      th:object="${marca}">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <h5 class="mb-3">
+                        Información general
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label for="nombre">
+                                Nombre de la marca
+                            </label>
+
+                            <input type="text"
+                                   id="nombre"
+                                   class="form-control"
+                                   th:field="*{nombre}"
+                                   maxlength="60"
+                                   placeholder="Ejemplo: Lexus"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-gold px-4">
+
+                            Guardar marca
+
+                        </button>
+
+                        <a th:href="@{/admin/marcas}"
+                           class="btn btn-outline-secondary px-4">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>
