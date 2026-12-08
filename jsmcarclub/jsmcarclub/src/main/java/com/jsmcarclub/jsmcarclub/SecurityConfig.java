@@ -53,6 +53,7 @@ public class SecurityConfig {
                     "/catalogo",
                     "/vehiculo/**",
                     "/login",
+                    "/registro",
                     "/css/**",
                     "/js/**",
                     "/images/**",
@@ -70,7 +71,34 @@ public class SecurityConfig {
                 .loginProcessingUrl("/login")
                 .usernameParameter("correo")
                 .passwordParameter("contrasena")
-                .defaultSuccessUrl("/admin/dashboard", true)
+
+                .successHandler((request, response, authentication) -> {
+
+                    boolean accesoAdministrativo =
+                            authentication.getAuthorities()
+                                    .stream()
+                                    .anyMatch(autoridad ->
+                                        autoridad.getAuthority()
+                                            .equals("ROLE_ADMINISTRADOR")
+                                        ||
+                                        autoridad.getAuthority()
+                                            .equals("ROLE_COLABORADOR")
+                                    );
+
+                    if (accesoAdministrativo) {
+
+                        response.sendRedirect(
+                                request.getContextPath()
+                                + "/admin/dashboard");
+
+                    } else {
+
+                        response.sendRedirect(
+                                request.getContextPath()
+                                + "/catalogo");
+                    }
+                })
+
                 .failureUrl("/login?error")
                 .permitAll()
             )
