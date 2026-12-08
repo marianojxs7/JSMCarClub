@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Formulario de fotografía | JSMCarClub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f4f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #151515;
+            min-height: 100vh;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #ddd;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: #333;
+            color: #d4af37;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .btn-gold {
+            background: #d4af37;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .btn-gold:hover {
+            background: #b99525;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .preview {
+            width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #f4f4f4;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar {
+                min-height: auto;
+            }
+
+            .content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <aside class="col-md-2 sidebar">
+
+            <div class="brand mb-4">JSMCarClub</div>
+
+            <a th:href="@{/admin/dashboard}">
+                Dashboard
+            </a>
+
+            <a th:href="@{/admin/vehiculos}">
+                Vehículos
+            </a>
+
+            <a th:href="@{/admin/fotografias/{id}(id=${vehiculo.id})}"
+               class="active">
+
+                Fotografías
+
+            </a>
+
+            <a th:href="@{/}">
+                Ver sitio web
+            </a>
+
+        </aside>
+
+        <main class="col-md-10 content">
+
+            <div class="mb-4">
+
+                <h2 class="fw-bold"
+                    th:text="${fotografia.id == null ? 'Registrar fotografía' : 'Editar fotografía'}">
+
+                    Registrar fotografía
+
+                </h2>
+
+                <p class="text-secondary"
+                   th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo}">
+
+                    Vehículo
+
+                </p>
+
+            </div>
+
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger">
+            </div>
+
+            <div class="card shadow-sm p-4">
+
+                <form th:action="@{/admin/fotografias/guardar}"
+                      method="post"
+                      th:object="${fotografia}">
+
+                    <input type="hidden" th:field="*{id}">
+
+                    <input type="hidden"
+                           name="vehiculoId"
+                           th:value="${vehiculo.id}">
+
+                    <h5 class="mb-3">
+                        Información de la fotografía
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+
+                            <label for="url">
+                                URL de la fotografía
+                            </label>
+
+                            <input type="url"
+                                   id="url"
+                                   class="form-control"
+                                   th:field="*{url}"
+                                   maxlength="500"
+                                   placeholder="https://..."
+                                   required>
+
+                            <div class="form-text">
+
+                                Ingresa la dirección directa
+                                de una imagen.
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-8">
+
+                            <label for="descripcion">
+                                Descripción
+                            </label>
+
+                            <input type="text"
+                                   id="descripcion"
+                                   class="form-control"
+                                   th:field="*{descripcion}"
+                                   maxlength="150"
+                                   placeholder="Ejemplo: Vista frontal">
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <label for="orden">
+                                Orden
+                            </label>
+
+                            <input type="number"
+                                   id="orden"
+                                   class="form-control"
+                                   th:field="*{orden}"
+                                   min="1"
+                                   required>
+
+                            <div class="form-text">
+
+                                El menor orden corresponde
+                                a la portada.
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3">
+                        Vista previa
+                    </h5>
+
+                    <button type="button"
+                            class="btn btn-outline-dark mb-3"
+                            onclick="mostrarVistaPrevia()">
+
+                        Mostrar fotografía
+
+                    </button>
+
+                    <div>
+
+                        <img id="vistaPrevia"
+                             class="preview d-none"
+                             alt="Vista previa de la fotografía">
+
+                        <p id="errorImagen"
+                           class="text-danger d-none">
+
+                            No fue posible cargar la imagen.
+                            Verifica la dirección URL.
+
+                        </p>
+
+                    </div>
+
+                    <div class="mt-4 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-gold px-4">
+
+                            Guardar fotografía
+
+                        </button>
+
+                        <a th:href="@{/admin/fotografias/{id}(id=${vehiculo.id})}"
+                           class="btn btn-outline-secondary px-4">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+    function mostrarVistaPrevia() {
+
+        const url = document.getElementById("url").value.trim();
+        const imagen = document.getElementById("vistaPrevia");
+        const error = document.getElementById("errorImagen");
+
+        imagen.classList.add("d-none");
+        error.classList.add("d-none");
+
+        try {
+
+            const direccion = new URL(url);
+
+            if (direccion.protocol !== "http:" &&
+                direccion.protocol !== "https:") {
+
+                throw new Error("URL inválida");
+            }
+
+        } catch (e) {
+
+            error.classList.remove("d-none");
+            return;
+        }
+
+        imagen.onload = function () {
+
+            imagen.classList.remove("d-none");
+            error.classList.add("d-none");
+        };
+
+        imagen.onerror = function () {
+
+            imagen.classList.add("d-none");
+            error.classList.remove("d-none");
+        };
+
+        imagen.src = url;
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>
