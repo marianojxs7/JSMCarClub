@@ -104,4 +104,38 @@ public class UsuarioService {
 
         return usuarioRepository.saveAndFlush(usuario);
     }
+
+    public Usuario actualizarPerfil(
+            String correoActual,
+            String nombre,
+            String telefono) {
+
+        Usuario usuario = usuarioRepository
+                .findByCorreo(correoActual)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No se encontró el usuario."));
+
+        if (!Boolean.TRUE.equals(usuario.getActivo())) {
+            throw new IllegalArgumentException(
+                    "La cuenta se encuentra inactiva.");
+        }
+
+        nombre = nombre.trim();
+        telefono = telefono.trim();
+
+        if (nombre.isEmpty() || nombre.length() > 100) {
+            throw new IllegalArgumentException(
+                    "Ingrese un nombre válido.");
+        }
+
+        if (telefono.length() > 20) {
+            throw new IllegalArgumentException(
+                    "El teléfono no puede superar los 20 caracteres.");
+        }
+
+        usuario.setNombre(nombre);
+        usuario.setTelefono(telefono);
+
+        return usuarioRepository.saveAndFlush(usuario);
+    }
 }

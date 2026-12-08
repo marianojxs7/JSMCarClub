@@ -122,10 +122,36 @@
                     <a class="nav-link" href="#nosotros">Nosotros</a>
                 </li>
 
-                <li class="nav-item ms-lg-3">
+                <li class="nav-item ms-lg-3"
+                    th:unless="${usuarioAutenticado}">
+
                     <a class="btn btn-gold" th:href="@{/login}">
                         Iniciar sesión
                     </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-3"
+                    th:if="${usuarioAutenticado}">
+
+                    <a class="btn btn-gold" th:href="@{/perfil}">
+                        Mi perfil
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0"
+                    th:if="${usuarioAutenticado}">
+
+                    <form th:action="@{/logout}" method="post">
+
+                        <button type="submit"
+                                class="btn btn-outline-light">
+                            Cerrar sesión
+                        </button>
+
+                    </form>
+
                 </li>
 
             </ul>

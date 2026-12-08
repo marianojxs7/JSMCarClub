@@ -60,6 +60,9 @@ public class SecurityConfig {
                     "/webjars/**"
                 ).permitAll()
 
+                .requestMatchers("/perfil", "/perfil/**")
+                .authenticated()
+
                 .requestMatchers("/admin/**")
                 .hasAnyRole("ADMINISTRADOR", "COLABORADOR")
 

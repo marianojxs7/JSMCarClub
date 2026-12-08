@@ -94,6 +94,7 @@
             background: #101010;
             color: white;
         }
+
     </style>
 </head>
 
@@ -113,14 +114,53 @@
         </button>
 
         <div class="collapse navbar-collapse" id="menu">
-            <ul class="navbar-nav ms-auto">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/}">Inicio</a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link active" th:href="@{/catalogo}">Vehículos</a>
+                    <a class="nav-link active" th:href="@{/catalogo}">
+                        Vehículos
+                    </a>
                 </li>
+
+                <li class="nav-item ms-lg-3"
+                    th:unless="${usuarioAutenticado}">
+
+                    <a class="btn btn-gold" th:href="@{/login}">
+                        Iniciar sesión
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-3"
+                    th:if="${usuarioAutenticado}">
+
+                    <a class="btn btn-gold" th:href="@{/perfil}">
+                        Mi perfil
+                    </a>
+
+                </li>
+
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0"
+                    th:if="${usuarioAutenticado}">
+
+                    <form th:action="@{/logout}" method="post">
+
+                        <button type="submit"
+                                class="btn btn-outline-light">
+                            Cerrar sesión
+                        </button>
+
+                    </form>
+
+                </li>
+
             </ul>
+
         </div>
 
     </div>
