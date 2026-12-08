@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="#{transaction.title} + ' | JSMCarClub'">JSMCarClub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f4f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #151515;
+            min-height: 100vh;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .btn-gold {
+            background: #d4af37;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .btn-gold:hover {
+            background: #b99525;
+            color: #111;
+        }
+
+        .stat-icon {
+            color: #b99525;
+            font-size: 26px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar { min-height: auto; }
+            .content { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <aside th:replace="~{fragments/admin-menu :: menu('transacciones')}">
+        </aside>
+
+        <main class="col-md-9 col-lg-10 content">
+
+            <div class="d-flex justify-content-between
+                        align-items-center mb-4 flex-wrap gap-3">
+
+                <div>
+
+                    <h2 class="fw-bold" th:text="#{transaction.title}">
+                        Gestión de transacciones
+                    </h2>
+
+                    <p class="text-secondary mb-0"
+                       th:text="#{transaction.subtitle}">
+
+                        Administración de publicaciones premium.
+
+                    </p>
+
+                </div>
+
+                <a th:href="@{/admin/transacciones/nuevo}"
+                   class="btn btn-gold">
+
+                    <i class="bi bi-plus-circle"></i>
+
+                    <span th:text="#{transaction.new}">
+                        Registrar transacción
+                    </span>
+
+                </a>
+
+            </div>
+
+            <div th:if="${mensaje}"
+                 th:text="${mensaje}"
+                 class="alert alert-success">
+            </div>
+
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger">
+            </div>
+
+            <!-- ESTADISTICAS -->
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+
+                    <div class="card shadow-sm p-4 h-100">
+
+                        <i class="bi bi-receipt stat-icon"></i>
+
+                        <div class="stat-number"
+                             th:text="${#lists.size(transacciones)}">
+
+                            0
+
+                        </div>
+
+                        <span class="text-secondary"
+                              th:text="#{transaction.total}">
+
+                            Total transacciones
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow-sm p-4 h-100">
+
+                        <i class="bi bi-check-circle stat-icon"></i>
+
+                        <div class="stat-number"
+                             th:text="${completadas}">
+
+                            0
+
+                        </div>
+
+                        <span class="text-secondary"
+                              th:text="#{transaction.completed}">
+
+                            Transacciones completadas
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow-sm p-4 h-100">
+
+                        <i class="bi bi-wallet2 stat-icon"></i>
+
+                        <div class="stat-number"
+                             th:text="${'₡' + #numbers.formatDecimal(totalIngresos, 1, 'COMMA', 2, 'POINT')}">
+
+                            ₡0
+
+                        </div>
+
+                        <span class="text-secondary"
+                              th:text="#{transaction.income}">
+
+                            Ingresos registrados
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- HISTORIAL -->
+
+            <div class="card shadow-sm p-4">
+
+                <h5 class="fw-bold mb-4"
+                    th:text="#{transaction.history}">
+
+                    Historial de transacciones
+
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th th:text="#{vehicle.title}">Vehículo</th>
+                                <th th:text="#{transaction.service}">Servicio</th>
+                                <th th:text="#{transaction.amount}">Monto</th>
+                                <th th:text="#{transaction.payment}">Método de pago</th>
+                                <th th:text="#{transaction.status}">Estado</th>
+                                <th th:text="#{transaction.registeredBy}">Registrado por</th>
+                                <th th:text="#{transaction.date}">Fecha</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="transaccion : ${transacciones}">
+
+                                <td th:text="${transaccion.id}"></td>
+
+                                <td>
+
+                                    <strong th:text="${transaccion.vehiculo.marca.nombre + ' ' + transaccion.vehiculo.modelo}">
+                                    </strong>
+
+                                    <small class="d-block text-secondary"
+                                           th:text="${transaccion.vehiculo.placa}">
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="badge text-bg-warning"
+                                          th:if="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}"
+                                          th:text="#{status.premium}">
+
+                                        Premium
+
+                                    </span>
+
+                                    <span th:unless="${transaccion.tipoServicio == 'PUBLICACION_PREMIUM'}"
+                                          th:text="${transaccion.tipoServicio}">
+                                    </span>
+
+                                </td>
+
+                                <td class="fw-bold"
+                                    th:text="${'₡' + #numbers.formatDecimal(transaccion.monto, 1, 'COMMA', 2, 'POINT')}">
+                                </td>
+
+                                <td th:text="${#messages.msgOrNull('payment.' + transaccion.metodoPago) ?: transaccion.metodoPago}">
+                                </td>
+
+                                <td>
+
+                                    <span th:if="${transaccion.estado == 'COMPLETADA'}"
+                                          class="badge text-bg-success"
+                                          th:text="#{transactionStatus.COMPLETADA}">
+
+                                        Completada
+
+                                    </span>
+
+                                    <span th:unless="${transaccion.estado == 'COMPLETADA'}"
+                                          class="badge text-bg-secondary"
+                                          th:text="${#messages.msgOrNull('transactionStatus.' + transaccion.estado) ?: transaccion.estado}">
+                                    </span>
+
+                                </td>
+
+                                <td th:text="${transaccion.registradoPor.nombre}">
+                                </td>
+
+                                <td th:text="${#temporals.format(transaccion.fecha, 'dd/MM/yyyy HH:mm')}">
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(transacciones)}">
+
+                                <td colspan="8"
+                                    class="text-center text-secondary py-5"
+                                    th:text="#{transaction.empty}">
+
+                                    No hay transacciones registradas.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <p class="text-secondary small mt-4">
+
+                JSMCarClub © 2026 |
+
+                <span th:text="#{admin.footer}">
+                    Administración de la plataforma
+                </span>
+
+            </p>
+
+        </main>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

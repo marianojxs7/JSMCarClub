@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title th:text="#{transaction.new} + ' | JSMCarClub'">JSMCarClub</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f4f4;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            background: #151515;
+            min-height: 100vh;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .brand {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .btn-gold {
+            background: #d4af37;
+            color: #111;
+            font-weight: bold;
+        }
+
+        .btn-gold:hover {
+            background: #b99525;
+            color: #111;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .total {
+            color: #b18b19;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 767px) {
+            .sidebar { min-height: auto; }
+            .content { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <aside th:replace="~{fragments/admin-menu :: menu('transacciones')}">
+        </aside>
+
+        <main class="col-md-9 col-lg-10 content">
+
+            <div class="mb-4">
+
+                <h2 class="fw-bold" th:text="#{transaction.new}">
+                    Registrar transacción
+                </h2>
+
+                <p class="text-secondary"
+                   th:text="#{transaction.formSubtitle}">
+
+                    Activa una publicación premium mediante
+                    el registro de un pago recibido.
+
+                </p>
+
+            </div>
+
+            <div th:if="${error}"
+                 th:text="${error}"
+                 class="alert alert-danger">
+            </div>
+
+            <!-- SIN VEHICULOS DISPONIBLES -->
+
+            <div th:if="${#lists.isEmpty(vehiculos)}"
+                 class="card shadow-sm p-5 text-center">
+
+                <h4 th:text="#{transaction.noVehicles}">
+                    No hay vehículos disponibles
+                </h4>
+
+                <p class="text-secondary"
+                   th:text="#{transaction.noVehiclesDescription}">
+
+                    Todos los vehículos activos ya cuentan
+                    con una publicación premium o no existen
+                    publicaciones disponibles.
+
+                </p>
+
+                <div>
+
+                    <a th:href="@{/admin/transacciones}"
+                       class="btn btn-outline-dark"
+                       th:text="#{transaction.back}">
+
+                        Volver a transacciones
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- FORMULARIO -->
+
+            <div class="card shadow-sm p-4"
+                 th:unless="${#lists.isEmpty(vehiculos)}">
+
+                <form th:action="@{/admin/transacciones/guardar}"
+                      method="post"
+                      th:attr="data-confirm=#{transaction.confirmSave}"
+                      onsubmit="return confirm(this.dataset.confirm);">
+
+                    <h5 class="fw-bold mb-4"
+                        th:text="#{transaction.information}">
+
+                        Información de la transacción
+
+                    </h5>
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+
+                            <label for="vehiculoId"
+                                   th:text="#{vehicle.title}">
+
+                                Vehículo
+
+                            </label>
+
+                            <select id="vehiculoId"
+                                    name="vehiculoId"
+                                    class="form-select"
+                                    required>
+
+                                <option value=""
+                                        th:text="#{transaction.selectVehicle}">
+
+                                    Seleccione un vehículo
+
+                                </option>
+
+                                <option th:each="vehiculo : ${vehiculos}"
+                                        th:value="${vehiculo.id}"
+                                        th:text="${vehiculo.marca.nombre + ' ' + vehiculo.modelo + ' - ' + vehiculo.anio + ' (' + vehiculo.placa + ')'}"
+                                        th:selected="${vehiculoId != null and vehiculoId.equals(vehiculo.id)}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <label for="tipoServicio"
+                                   th:text="#{transaction.service}">
+
+                                Tipo de servicio
+
+                            </label>
+
+                            <input type="text"
+                                   id="tipoServicio"
+                                   class="form-control"
+                                   th:value="#{transaction.premium}"
+                                   readonly>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label for="monto"
+                                   th:text="#{transaction.amountCRC}">
+
+                                Monto en colones
+
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text">₡</span>
+
+                                <input type="number"
+                                       id="monto"
+                                       name="monto"
+                                       class="form-control"
+                                       th:value="${monto}"
+                                       placeholder="15000"
+                                       min="0.01"
+                                       step="0.01"
+                                       oninput="actualizarTotal()"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label for="metodoPago"
+                                   th:text="#{transaction.payment}">
+
+                                Método de pago
+
+                            </label>
+
+                            <select id="metodoPago"
+                                    name="metodoPago"
+                                    class="form-select"
+                                    required>
+
+                                <option value=""
+                                        th:text="#{transaction.selectPayment}">
+
+                                    Seleccione un método
+
+                                </option>
+
+                                <option value="EFECTIVO"
+                                        th:selected="${metodoPago == 'EFECTIVO'}"
+                                        th:text="#{payment.EFECTIVO}">
+
+                                    Efectivo
+
+                                </option>
+
+                                <option value="TRANSFERENCIA"
+                                        th:selected="${metodoPago == 'TRANSFERENCIA'}"
+                                        th:text="#{payment.TRANSFERENCIA}">
+
+                                    Transferencia bancaria
+
+                                </option>
+
+                                <option value="SINPE_MOVIL"
+                                        th:selected="${metodoPago == 'SINPE_MOVIL'}"
+                                        th:text="#{payment.SINPE_MOVIL}">
+
+                                    SINPE Móvil
+
+                                </option>
+
+                                <option value="TARJETA"
+                                        th:selected="${metodoPago == 'TARJETA'}"
+                                        th:text="#{payment.TARJETA}">
+
+                                    Tarjeta
+
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-between
+                                align-items-center mb-4">
+
+                        <h5 class="mb-0"
+                            th:text="#{transaction.totalAmount}">
+
+                            Total de la transacción
+
+                        </h5>
+
+                        <div id="totalMonto" class="total">
+                            ₡0.00
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        <span th:text="#{transaction.notice}">
+
+                            Este formulario registra un pago
+                            recibido externamente.
+
+                            No realiza cobros bancarios ni solicita
+                            información de tarjetas.
+
+                            Al confirmar la operación, el vehículo
+                            pasará a tener una publicación premium.
+
+                        </span>
+
+                    </div>
+
+                    <div class="form-check mb-4">
+
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="pagoConfirmado"
+                               name="pagoConfirmado"
+                               value="true"
+                               required>
+
+                        <label class="form-check-label"
+                               for="pagoConfirmado"
+                               th:text="#{transaction.confirm}">
+
+                            Confirmo que el pago fue recibido.
+
+                        </label>
+
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <button type="submit"
+                                class="btn btn-gold px-4">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            <span th:text="#{transaction.new}">
+                                Registrar transacción
+                            </span>
+
+                        </button>
+
+                        <a th:href="@{/admin/transacciones}"
+                           class="btn btn-outline-secondary px-4"
+                           th:text="#{action.cancel}">
+
+                            Cancelar
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+</div>
+
+<script>
+    function actualizarTotal() {
+
+        const campoMonto = document.getElementById("monto");
+        const total = document.getElementById("totalMonto");
+
+        if (!campoMonto || !total) {
+            return;
+        }
+
+        const monto = Number(campoMonto.value) || 0;
+
+        const idioma = document.documentElement.lang === "en"
+                ? "en-US"
+                : "es-CR";
+
+        total.textContent = new Intl.NumberFormat(
+                idioma,
+                {
+                    style: "currency",
+                    currency: "CRC",
+                    minimumFractionDigits: 2
+                }
+        ).format(monto);
+    }
+
+    document.addEventListener(
+            "DOMContentLoaded",
+            actualizarTotal
+    );
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>
