@@ -1,0 +1,9 @@
+Credenciales
+
+Administrador
+CORREO: admin@jsmcarclub.com
+CONTRASEÑA: JsmAdmin2026!
+
+Colaborador
+CORREO: cliente2@jsmcarclub.com
+CONTRASEÑA: DemoColaborador2026!
